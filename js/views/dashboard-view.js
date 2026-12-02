@@ -7,6 +7,7 @@ import { debounce } from "../utils/debounce.js";
 import { repository } from "../store/repository.js";
 import { GENRES, NOVEL_STATUS } from "../store/schema.js";
 import { exportBackup, importBackup, readBackupFile, summarizeBackup } from "../services/backup-service.js";
+import { fetchSeedPayload, findDuplicateTitles, applySeed } from "../services/seed-service.js";
 import { openModal, confirmDialog } from "../components/modal.js";
 import { createCoverPicker } from "../components/cover-picker.js";
 import { toast, toastSuccess, toastError } from "../components/toast.js";
@@ -73,6 +74,8 @@ export async function dashboardView({ router }) {
     onclick: () => fileInput.click(),
   });
 
+  const seedButton = buildSeedButton();
+
   fileInput.addEventListener("change", async () => {
     const file = fileInput.files && fileInput.files[0];
     fileInput.value = "";
@@ -94,7 +97,7 @@ export async function dashboardView({ router }) {
       el("h1", {}, "ชั้นหนังสือของฉัน"),
       el("p", {}, "ทุกเรื่องถูกบันทึกไว้ในเบราว์เซอร์นี้ ปลอดภัยและเป็นส่วนตัว")
     ),
-    el("div", { class: "page-head__actions" }, exportButton, importButton, createButton)
+    el("div", { class: "page-head__actions" }, exportButton, importButton, seedButton, createButton)
   );
 
   const toolbar = el(
@@ -141,20 +144,31 @@ export async function dashboardView({ router }) {
 
     if (!novels.length) {
       const isFiltering = Boolean(state.search.trim()) || state.genre !== "all";
+      let action = null;
+      if (!isFiltering) {
+        const createEmptyButton = el("button", {
+          type: "button",
+          class: "btn btn--primary",
+          html: `${icon("plus", { size: 16 })}<span>สร้างเรื่องใหม่</span>`,
+          onclick: () => openNovelForm({ novel: null, router, onDone: refresh }),
+        });
+        action = el(
+          "div",
+          { class: "row", style: { justifyContent: "center", flexWrap: "wrap" } },
+          buildSeedButton(),
+          createEmptyButton
+        );
+      }
       grid.appendChild(
         emptyState({
           iconName: isFiltering ? "search" : "book",
           title: isFiltering ? "ไม่พบนิยายที่ตรงกับเงื่อนไข" : "ยังไม่มีนิยายในชั้นหนังสือ",
           message: isFiltering
             ? "ลองเปลี่ยนคำค้นหาหรือเลือกหมวดหมู่อื่นดูอีกครั้ง"
-            : "เริ่มต้นสร้างเรื่องแรกของคุณ แล้วปล่อยให้จินตนาการพาไป",
-          action: isFiltering ? null : createButton.cloneNode(true),
+            : "เริ่มต้นสร้างเรื่องแรกของคุณ หรือโหลดนิยายตั้งต้นที่เตรียมไว้แล้ว",
+          action,
         })
       );
-      const actionButton = grid.querySelector(".empty-state__action .btn");
-      if (actionButton) {
-        actionButton.addEventListener("click", () => openNovelForm({ novel: null, router, onDone: refresh }));
-      }
     } else {
       for (const novel of novels) grid.appendChild(buildNovelCard(novel));
     }
@@ -286,6 +300,127 @@ export async function dashboardView({ router }) {
   function refresh() {
     renderGrid();
     updateStats();
+  }
+
+  /* ------------------------------ นิยายตั้งต้น ------------------------------ */
+
+  function buildSeedButton({ variant = "btn--soft" } = {}) {
+    const button = el("button", {
+      type: "button",
+      class: `btn ${variant}`,
+      html: `${icon("book", { size: 16 })}<span>โหลดนิยายตั้งต้น</span>`,
+    });
+    button.addEventListener("click", () => handleLoadSeed(button));
+    return button;
+  }
+
+  async function handleLoadSeed(button) {
+    if (button.dataset.loading === "true") return;
+    const original = button.innerHTML;
+    button.dataset.loading = "true";
+    button.disabled = true;
+    button.innerHTML = `${icon("clock", { size: 16 })}<span>กำลังโหลด…</span>`;
+    try {
+      const payload = await fetchSeedPayload();
+      openSeedModal(payload);
+    } catch (error) {
+      console.error(error);
+      toastError(error?.message || "โหลดนิยายตั้งต้นไม่สำเร็จ", { duration: 6000 });
+    } finally {
+      button.dataset.loading = "false";
+      button.disabled = false;
+      button.innerHTML = original;
+    }
+  }
+
+  function openSeedModal(payload) {
+    const summary = summarizeBackup(payload);
+    const duplicates = findDuplicateTitles(payload);
+    const modeName = `novelist-seed-mode-${Date.now()}`;
+
+    const mergeRadio = el("input", { type: "radio", name: modeName, value: "merge", checked: true });
+    const replaceRadio = el("input", { type: "radio", name: modeName, value: "replace" });
+
+    const optionCard = (radio, title, description) =>
+      el(
+        "label",
+        { class: "import-option" },
+        el("div", { class: "import-option__head" }, radio, el("strong", {}, title)),
+        el("p", { class: "import-option__desc" }, description)
+      );
+
+    const body = el(
+      "div",
+      { class: "stack" },
+      el(
+        "div",
+        { class: "import-summary" },
+        el("p", {}, el("strong", {}, "ชุดนิยายตั้งต้นจาก Notion")),
+        el(
+          "p",
+          { class: "small muted" },
+          `พบ ${formatNumber(summary.novels)} เรื่อง · ${formatNumber(summary.chapters)} ตอน` +
+            (summary.exportedAt
+              ? ` · จัดทำเมื่อ ${formatRelative(new Date(summary.exportedAt).getTime())}`
+              : "")
+        ),
+        summary.titles.length
+          ? el(
+              "p",
+              { class: "small faint" },
+              `เรื่อง: ${summary.titles.join(" · ")}${summary.novels > 4 ? " …" : ""}`
+            )
+          : null
+      ),
+      duplicates.length
+        ? el(
+            "p",
+            { class: "import-warning" },
+            `พบเรื่องชื่อซ้ำในชั้นหนังสือแล้ว: ${duplicates.join(" · ")} — ` +
+              'ถ้าเลือก "รวมเข้ากับข้อมูลเดิม" จะได้สำเนาเพิ่มอีกชุด หากต้องการเริ่มใหม่ให้เลือก "แทนที่ข้อมูลทั้งหมด"'
+          )
+        : null,
+      el(
+        "div",
+        { class: "stack", style: { gap: "10px" } },
+        optionCard(
+          mergeRadio,
+          "รวมเข้ากับข้อมูลเดิม",
+          "เก็บนิยายที่มีอยู่ไว้ แล้วเพิ่มชุดนี้เป็นเรื่องใหม่ (แนะนำเมื่อยังไม่เคยโหลด)"
+        ),
+        optionCard(
+          replaceRadio,
+          "แทนที่ข้อมูลทั้งหมด",
+          "ลบนิยายทุกเรื่องในเครื่องนี้ก่อน แล้วนำเข้าเฉพาะชุดตั้งต้น"
+        )
+      )
+    );
+
+    openModal({
+      title: "โหลดนิยายตั้งต้น",
+      description: "นำเข้านิยายที่เตรียมไว้ล่วงหน้าลงในเบราว์เซอร์นี้ ข้อมูลจะถูกบันทึกถาวรจนกว่าจะลบ",
+      size: "lg",
+      content: body,
+      actions: [
+        { label: "ยกเลิก", variant: "ghost" },
+        {
+          label: "นำเข้านิยาย",
+          variant: "primary",
+          onClick: async () => {
+            const mode = replaceRadio.checked ? "replace" : "merge";
+            try {
+              const result = await applySeed(payload, mode);
+              toastSuccess(`นำเข้าสำเร็จ ${result.novels} เรื่อง · ${result.chapters} ตอน`);
+              refresh();
+            } catch (error) {
+              console.error(error);
+              toastError(error?.message || "นำเข้านิยายตั้งต้นไม่สำเร็จ", { duration: 6000 });
+              return false;
+            }
+          },
+        },
+      ],
+    });
   }
 
   refresh();

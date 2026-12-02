@@ -14,3 +14,7 @@ novelist-backup-*.json
 *.local
 .env
 .env.*
+
+# ต้นฉบับที่ export จาก Notion (มีรูปขนาดใหญ่ ~20MB)
+# ไฟล์ที่เว็บใช้จริงคือ data/novelist-seed.json ซึ่งสร้างจาก scripts/build-seed.mjs
+notion_export/

@@ -79,6 +79,12 @@ python -m http.server 8080
 - **สำรองข้อมูล** → ดาวน์โหลด `novelist-backup-YYYY-MM-DD.json` (รวมรูปปกและเนื้อหาทุกตอน)
 - **นำเข้าข้อมูล** → เลือกโหมด *รวมเข้ากับข้อมูลเดิม* หรือ *แทนที่ทั้งหมด*
 
+### 6. นิยายตั้งต้น (Seed)
+- ปุ่ม **“โหลดนิยายตั้งต้น”** บนหน้าชั้นหนังสือ (และในหน้าว่าง) จะดาวน์โหลด `data/novelist-seed.json`
+  แล้วให้เลือก *รวมเข้ากับข้อมูลเดิม* หรือ *แทนที่ทั้งหมด*
+- ชุดข้อมูลนี้แปลงมาจาก Markdown ที่ export จาก Notion ด้วยสคริปต์ `scripts/build-seed.mjs`
+- รายละเอียดเพิ่มเติมอยู่ใน [`data/README.md`](data/README.md)
+
 ---
 
 ## โครงสร้างไฟล์
@@ -87,6 +93,11 @@ python -m http.server 8080
 TestOpenCode/
 ├── index.html
 ├── README.md
+├── data/
+│   ├── novelist-seed.json  นิยายตั้งต้น (สร้างอัตโนมัติ)
+│   └── README.md
+├── scripts/
+│   └── build-seed.mjs      แปลง Markdown จาก Notion → JSON
 ├── css/
 │   ├── tokens.css        ตัวแปรสี ระยะห่าง และ 3 ธีม
 │   ├── base.css          Reset และ typography
@@ -103,7 +114,8 @@ TestOpenCode/
 │   ├── services/
 │   │   ├── settings-service.js       ธีม ขนาดฟอนต์ ตำแหน่งอ่านล่าสุด
 │   │   ├── autosave-service.js       บันทึกอัตโนมัติ
-│   │   └── backup-service.js         export / import JSON
+│   │   ├── backup-service.js         export / import JSON
+│   │   └── seed-service.js           โหลดนิยายตั้งต้นจาก data/
 │   ├── views/            dashboard, chapters, writer, reader
 │   ├── components/       modal, toast, cover-picker
 │   └── utils/            dom, id, debounce, text-stats, image

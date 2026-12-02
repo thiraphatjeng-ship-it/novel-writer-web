@@ -268,6 +268,8 @@ export class Repository {
 
     const seenNovelIds = new Set(this.novels.map((novel) => novel.id));
     const result = { novels: 0, chapters: 0, skipped: 0 };
+    // ใช้เวลาเดียวกันทั้งชุด เพื่อให้ลำดับเรื่องในไฟล์ถูกคงไว้หลังเรียงตาม "แก้ไขล่าสุด"
+    const importedAt = Date.now();
 
     for (const rawNovel of payload.novels) {
       if (!rawNovel || typeof rawNovel !== "object") {
@@ -311,7 +313,7 @@ export class Repository {
         chapterCount: chapterRecords.length,
         publishedCount: chapterRecords.filter((item) => item.status === "published").length,
         wordCount: chapterRecords.reduce((sum, item) => sum + item.wordCount, 0),
-        updatedAt: Date.now(),
+        updatedAt: importedAt,
       });
 
       this.novels.push(novel);
