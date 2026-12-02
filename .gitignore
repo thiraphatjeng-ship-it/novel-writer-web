@@ -1,0 +1,16 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Dependencies (เผื่ออนาคตเพิ่ม build tool)
+node_modules/
+package-lock.json
+
+# ไฟล์สำรองข้อมูลส่วนตัว / ค่าลับ
+novelist-backup-*.json
+*.local
+.env
+.env.*

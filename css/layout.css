@@ -1,0 +1,216 @@
+/* =========================================================================
+   Novelist — Layout: header, main container, page head, footer, grid
+   ========================================================================= */
+
+/* --------------------------------- Header --------------------------------- */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--header-bg);
+  backdrop-filter: saturate(180%) blur(14px);
+  -webkit-backdrop-filter: saturate(180%) blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+.app-header__inner {
+  width: 100%;
+  max-width: var(--maxw);
+  min-height: var(--header-h);
+  margin: 0 auto;
+  padding: 0 var(--space-5);
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+.brand__mark {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 13px;
+  color: var(--accent-contrast);
+  background: var(--gradient-accent);
+  box-shadow: var(--shadow-accent);
+}
+
+.brand__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand__text strong {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand__text small {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+}
+
+.app-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.app-nav__link {
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+
+.app-nav__link:hover,
+.app-nav__link[aria-current="page"] {
+  color: var(--text);
+  background: var(--surface-2);
+}
+
+.app-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+/* ---------------------------------- Main ---------------------------------- */
+.app-main {
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: var(--space-6) var(--space-5) var(--space-8);
+  min-height: calc(100vh - var(--header-h) - 120px);
+  outline: none;
+}
+
+.app-main--wide {
+  max-width: none;
+  padding: 0;
+}
+
+/* -------------------------------- Page head -------------------------------- */
+.page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-5);
+}
+
+.page-head__titles h1 {
+  font-size: var(--fs-3xl);
+  letter-spacing: -0.025em;
+}
+
+.page-head__titles p {
+  margin-top: 6px;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.page-head__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.page-section {
+  margin-top: var(--space-6);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  font-size: var(--fs-lg);
+}
+
+/* ---------------------------------- Grid ---------------------------------- */
+.novel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(228px, 1fr));
+  gap: var(--space-5);
+}
+
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+
+/* -------------------------------- Footer ---------------------------------- */
+.app-footer {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: var(--space-5);
+  border-top: 1px solid var(--border);
+  color: var(--text-faint);
+  font-size: var(--fs-xs);
+  text-align: center;
+  display: grid;
+  gap: 4px;
+}
+
+.app-footer__meta {
+  opacity: 0.75;
+}
+
+/* ------------------------------- Responsive ------------------------------- */
+@media (max-width: 860px) {
+  .app-main {
+    padding: var(--space-5) var(--space-4) var(--space-7);
+  }
+
+  .page-head__titles h1 {
+    font-size: var(--fs-2xl);
+  }
+}
+
+@media (max-width: 640px) {
+  :root {
+    --header-h: 60px;
+  }
+
+  .app-header__inner {
+    padding: 0 var(--space-4);
+    gap: var(--space-3);
+  }
+
+  .brand__text small {
+    display: none;
+  }
+
+  .app-nav__link {
+    padding: 7px 10px;
+    font-size: var(--fs-xs);
+  }
+
+  .novel-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: var(--space-4);
+  }
+
+  .app-footer {
+    padding: var(--space-4) var(--space-3) var(--space-6);
+  }
+}

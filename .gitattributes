@@ -1,0 +1,12 @@
+# จัดการ line ending ให้เป็น LF สม่ำเสมอ (เหมาะกับ static site ที่ deploy ขึ้น Linux)
+* text=auto eol=lf
+
+# ไฟล์ไบนารี
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.woff binary
+*.woff2 binary

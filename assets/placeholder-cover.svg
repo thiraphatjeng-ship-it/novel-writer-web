@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600" width="400" height="600" role="img" aria-label="ยังไม่มีรูปปก">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#efeaff" />
+      <stop offset="55%" stop-color="#f6f4ff" />
+      <stop offset="100%" stop-color="#e6e9fb" />
+    </linearGradient>
+    <linearGradient id="b" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6a4bff" />
+      <stop offset="100%" stop-color="#b44dff" />
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#g)" />
+  <circle cx="80" cy="90" r="130" fill="#6a4bff" opacity="0.08" />
+  <circle cx="340" cy="520" r="160" fill="#b44dff" opacity="0.08" />
+  <g transform="translate(200 268)" fill="none" stroke="url(#b)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M-62 -44A26 26 0 0 1 -36 -70H58v148H-36A26 26 0 0 0 -62 104z" />
+    <path d="M-62 104a26 26 0 0 1 26-26H58v26H-36a26 26 0 0 1-26-26z" />
+    <path d="M-14 -30h52M-14 2h52M-14 34h34" stroke-width="6" opacity="0.5" />
+  </g>
+  <text x="200" y="420" text-anchor="middle" font-family="'IBM Plex Sans Thai',sans-serif" font-size="26" fill="#8b90a2">
+    ยังไม่มีรูปปก
+  </text>
+</svg>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="description" content="Novelist — เว็บบันทึกและแต่งนิยายออนไลน์ที่ทำงานในเบราว์เซอร์ของคุณ 100%" />
+  <meta name="theme-color" content="#f5f6fb" />
+  <title>Novelist · บันทึกและแต่งนิยาย</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Noto+Serif+Thai:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/base.css" />
+  <link rel="stylesheet" href="css/layout.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link
+    rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%236a4bff'/%3E%3Cpath d='M6 6.5A2.5 2.5 0 0 1 8.5 4H18v13H8.5A2.5 2.5 0 0 0 6 19.5z' fill='none' stroke='white' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E"
+  />
+</head>
+<body>
+  <a class="skip-link" href="#app">ข้ามไปยังเนื้อหาหลัก</a>
+
+  <header class="app-header">
+    <div class="app-header__inner">
+      <a class="brand" href="#/" aria-label="Novelist กลับหน้าชั้นหนังสือ">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
+            <path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z" />
+          </svg>
+        </span>
+        <span class="brand__text">
+          <strong>Novelist</strong>
+          <small>บันทึกและแต่งนิยาย</small>
+        </span>
+      </a>
+
+      <nav class="app-nav" aria-label="เมนูหลัก">
+        <a class="app-nav__link" href="#/">ชั้นหนังสือ</a>
+      </nav>
+
+      <div class="app-header__actions">
+        <button id="theme-toggle" class="icon-btn icon-btn--soft" type="button" aria-label="สลับธีมการแสดงผล"></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" class="app-main" tabindex="-1">
+    <div class="boot">กำลังโหลด…</div>
+  </main>
+
+  <footer class="app-footer">
+    <p>ข้อมูลทั้งหมดถูกจัดเก็บไว้ในเบราว์เซอร์ของคุณ — อย่าลืมสำรองข้อมูลเป็นไฟล์ JSON เป็นประจำ</p>
+    <p class="app-footer__meta">Novelist v1.0 · Vanilla JS · LocalStorage</p>
+  </footer>
+
+  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>
+  <div id="modal-root"></div>
+
+  <noscript>
+    <p style="padding: 24px; text-align: center">เว็บไซต์นี้ต้องเปิดใช้งาน JavaScript เพื่อทำงาน</p>
+  </noscript>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
