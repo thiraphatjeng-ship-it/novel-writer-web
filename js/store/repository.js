@@ -1,7 +1,6 @@
 /**
- * repository.js — ชั้น CRUD ทั้งหมดของแอป ทำงานผ่าน StorageAdapter เท่านั้น
- * หากต้องการย้ายไป Firebase ในอนาคต ให้สร้าง FirebaseAdapter ที่มี method ชุดเดียวกัน
- * แล้วเปลี่ยนบรรทัด `new LocalStorageAdapter()` ด้านล่างเพียงจุดเดียว
+ * repository.js — ชั้น CRUD ของนิยายที่เก็บในเครื่อง (โหมด Demo)
+ * ทำงานผ่าน StorageAdapter เท่านั้น จึงสลับไป Firestore ได้โดยไม่แตะ views
  */
 
 import { LocalStorageAdapter } from "./local-storage-adapter.js";
@@ -13,8 +12,10 @@ import {
   normalizeNovel,
   normalizeChapter,
   migrateMeta,
+  normalizeTags,
   NOVEL_STATUS,
   CHAPTER_STATUS,
+  VISIBILITY,
 } from "./schema.js";
 import { StorageError } from "./storage-adapter.js";
 import { uid } from "../utils/id.js";
@@ -40,7 +41,9 @@ export class Repository {
     this.meta = meta;
 
     const rawNovels = await this.adapter.get(KEYS.NOVELS);
-    this.novels = Array.isArray(rawNovels) ? rawNovels.map(normalizeNovel) : [];
+    const list = Array.isArray(rawNovels) ? rawNovels.map(normalizeNovel) : [];
+    // v1 → v2: นิยายเดิมยังไม่มีเจ้าของ จะถูกผูกกับบัญชี Demo แรกที่ล็อกอิน
+    this.novels = list.map((novel) => ({ ...novel, source: "local" }));
     this.ready = true;
     return this;
   }
@@ -66,10 +69,22 @@ export class Repository {
   /* ------------------------------- นิยาย (Novel) ------------------------------ */
 
   listNovels({ search = "", genre = "all", sort = "updated" } = {}) {
+    return this.filterNovels(this.novels, { search, genre, sort });
+  }
+
+  /** นิยายที่เป็นของผู้ใช้คนนี้ (ownerId ว่าง = ข้อมูลเก่าที่ยังไม่ถูกอ้างสิทธิ์) */
+  listOwnNovels(ownerId, { search = "", genre = "all", sort = "updated" } = {}) {
+    const own = this.novels.filter(
+      (novel) => novel.source === "local" && (!novel.ownerId || novel.ownerId === ownerId)
+    );
+    return this.filterNovels(own, { search, genre, sort });
+  }
+
+  filterNovels(list, { search = "", genre = "all", sort = "updated" } = {}) {
     const keyword = String(search || "").trim().toLowerCase();
-    const filtered = this.novels.filter((novel) => {
+    const filtered = list.filter((novel) => {
       const matchGenre = genre === "all" || novel.genre === genre;
-      const haystack = `${novel.title} ${novel.synopsis} ${novel.genre}`.toLowerCase();
+      const haystack = `${novel.title} ${novel.synopsis} ${novel.genre} ${(novel.tags || []).join(" ")}`.toLowerCase();
       const matchSearch = !keyword || haystack.includes(keyword);
       return matchGenre && matchSearch;
     });
@@ -79,6 +94,8 @@ export class Repository {
       title: (a, b) => a.title.localeCompare(b.title, "th"),
       words: (a, b) => b.wordCount - a.wordCount,
       chapters: (a, b) => b.chapterCount - a.chapterCount,
+      views: (a, b) => b.viewCount - a.viewCount,
+      likes: (a, b) => b.likeCount - a.likeCount,
     };
     return [...filtered].sort(sorters[sort] || sorters.updated);
   }
@@ -88,7 +105,13 @@ export class Repository {
   }
 
   async createNovel(data = {}) {
-    const novel = createNovelRecord({ ...data, id: data.id || uid("nvl") });
+    const novel = createNovelRecord({
+      ...data,
+      id: data.id || uid("nvl"),
+      source: "local",
+      visibility: VISIBILITY[data.visibility] ? data.visibility : "private",
+    });
+    if (data.visibility === "public" && !novel.publishedAt) novel.publishedAt = Date.now();
     this.novels.unshift(novel);
     await this._persistNovels();
     await this.adapter.set(KEYS.chapters(novel.id), []);
@@ -98,9 +121,26 @@ export class Repository {
   async updateNovel(novelId, patch = {}) {
     const novel = this.getNovel(novelId);
     if (!novel) throw new StorageError("ไม่พบนิยายที่ต้องการแก้ไข", { code: "NOT_FOUND" });
-    const allowed = ["title", "synopsis", "genre", "cover", "status"];
+    const allowed = [
+      "title",
+      "synopsis",
+      "genre",
+      "cover",
+      "coverThumb",
+      "status",
+      "visibility",
+      "tags",
+      "authorName",
+    ];
     for (const key of allowed) {
-      if (patch[key] !== undefined) novel[key] = patch[key];
+      if (patch[key] === undefined) continue;
+      if (key === "tags") novel.tags = normalizeTags(patch.tags);
+      else if (key === "visibility") {
+        novel.visibility = patch.visibility === "public" ? "public" : "private";
+        if (novel.visibility === "public" && !novel.publishedAt) novel.publishedAt = Date.now();
+      } else {
+        novel[key] = patch[key];
+      }
     }
     novel.updatedAt = Date.now();
     if (!NOVEL_STATUS[novel.status]) novel.status = "draft";
@@ -116,9 +156,24 @@ export class Repository {
       await this.adapter.remove(KEYS.content(chapter.id));
     }
     await this.adapter.remove(KEYS.chapters(novelId));
+    await this.adapter.remove(KEYS.comments(novelId));
     this.novels = this.novels.filter((item) => item.id !== novelId);
     await this._persistNovels();
     return true;
+  }
+
+  /** ให้บัญชี Demo คนแรกยึดนิยาย v1 ที่ยังไม่มีเจ้าของ */
+  async claimLegacyNovels(ownerId, authorName = "") {
+    if (!ownerId) return 0;
+    let claimed = 0;
+    for (const novel of this.novels) {
+      if (novel.source !== "local" || novel.ownerId) continue;
+      novel.ownerId = ownerId;
+      if (!novel.authorName) novel.authorName = authorName;
+      claimed += 1;
+    }
+    if (claimed) await this._persistNovels();
+    return claimed;
   }
 
   /* --------------------------------- ตอน (Chapter) -------------------------------- */
@@ -143,6 +198,7 @@ export class Repository {
     const stats = countText(content);
     const chapter = createChapterRecord({
       id: uid("chp"),
+      novelId,
       title,
       order: chapters.length ? Math.max(...chapters.map((item) => item.order)) + 1 : 1,
       status: CHAPTER_STATUS[status] ? status : "draft",
@@ -180,6 +236,7 @@ export class Repository {
   async saveChapterContent(novelId, chapterId, content) {
     return this.updateChapter(novelId, chapterId, { content });
   }
+
   async deleteChapter(novelId, chapterId) {
     const chapters = await this.listChapters(novelId);
     if (!chapters.some((item) => item.id === chapterId)) return false;
@@ -220,21 +277,27 @@ export class Repository {
 
   /* ------------------------------- สถิติ / สำรองข้อมูล ------------------------------ */
 
-  async getStats() {
+  async getStats({ ownerId = null } = {}) {
+    const novels = ownerId
+      ? this.novels.filter((novel) => novel.source === "local" && (!novel.ownerId || novel.ownerId === ownerId))
+      : this.novels;
     let chapterTotal = 0;
     let wordTotal = 0;
-    for (const novel of this.novels) {
+    for (const novel of novels) {
       const chapters = await this.listChapters(novel.id);
       chapterTotal += chapters.length;
       wordTotal += chapters.reduce((sum, chapter) => sum + (chapter.wordCount || 0), 0);
     }
     const bytes = await this.adapter.usage();
-    return { novels: this.novels.length, chapters: chapterTotal, words: wordTotal, bytes };
+    return { novels: novels.length, chapters: chapterTotal, words: wordTotal, bytes };
   }
 
-  async exportPayload() {
+  async exportPayload({ ownerId = null } = {}) {
+    const source = ownerId
+      ? this.novels.filter((novel) => novel.source === "local" && (!novel.ownerId || novel.ownerId === ownerId))
+      : this.novels;
     const novels = [];
-    for (const novel of this.novels) {
+    for (const novel of source) {
       const chapters = await this.listChapters(novel.id);
       const withContent = [];
       for (const chapter of chapters) {
@@ -254,7 +317,7 @@ export class Repository {
     };
   }
 
-  async importPayload(payload, { mode = "replace" } = {}) {
+  async importPayload(payload, { mode = "replace", ownerId = "", authorName = "" } = {}) {
     if (!payload || typeof payload !== "object" || !Array.isArray(payload.novels)) {
       throw new StorageError("ไฟล์สำรองไม่ถูกต้อง (ไม่พบรายการนิยาย)", { code: "INVALID_PAYLOAD" });
     }
@@ -268,7 +331,6 @@ export class Repository {
 
     const seenNovelIds = new Set(this.novels.map((novel) => novel.id));
     const result = { novels: 0, chapters: 0, skipped: 0 };
-    // ใช้เวลาเดียวกันทั้งชุด เพื่อให้ลำดับเรื่องในไฟล์ถูกคงไว้หลังเรียงตาม "แก้ไขล่าสุด"
     const importedAt = Date.now();
 
     for (const rawNovel of payload.novels) {
@@ -299,6 +361,7 @@ export class Repository {
           createChapterRecord({
             ...rawChapter,
             id: chapterId,
+            novelId,
             order,
             wordCount: stats.words,
             charCount: stats.chars,
@@ -310,6 +373,9 @@ export class Repository {
       const novel = createNovelRecord({
         ...rawNovel,
         id: novelId,
+        ownerId: ownerId || rawNovel.ownerId || "",
+        authorName: authorName || rawNovel.authorName || "",
+        source: "local",
         chapterCount: chapterRecords.length,
         publishedCount: chapterRecords.filter((item) => item.status === "published").length,
         wordCount: chapterRecords.reduce((sum, item) => sum + item.wordCount, 0),
@@ -329,11 +395,28 @@ export class Repository {
     return result;
   }
 
+  /**
+   * ล้างเฉพาะข้อมูลนิยาย/ตอน/คอมเมนต์ โดยเก็บบัญชีผู้ใช้ ค่าตั้งค่า และ meta ไว้
+   * (เดิมลบทุกคีย์ที่ขึ้นต้น novelapp: ซึ่งจะลบบัญชีไปด้วย)
+   */
   async resetAll({ keepSettings = true } = {}) {
     const keys = await this.adapter.keys(KEYS.prefix);
     for (const key of keys) {
-      if (keepSettings && (key === KEYS.META || key === KEYS.SETTINGS)) continue;
-      await this.adapter.remove(key);
+      if (key === KEYS.META || key === KEYS.SETTINGS) continue;
+      if (key === KEYS.NOVELS) {
+        await this.adapter.remove(key);
+        continue;
+      }
+      if (
+        key.startsWith("novelapp:chapters:") ||
+        key.startsWith("novelapp:content:") ||
+        key.startsWith("novelapp:comments:") ||
+        key.startsWith("novelapp:likes:") ||
+        key.startsWith("novelapp:bookmarks:") ||
+        key === KEYS.VIEWS
+      ) {
+        await this.adapter.remove(key);
+      }
     }
     this.novels = [];
     const meta = migrateMeta({});
@@ -345,4 +428,3 @@ export class Repository {
 
 export const repository = new Repository(new LocalStorageAdapter());
 export default repository;
-

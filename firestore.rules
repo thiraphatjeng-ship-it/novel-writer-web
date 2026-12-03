@@ -1,0 +1,128 @@
+rules_version = '2';
+
+// =========================================================================
+// Novelist — Firestore Security Rules (MVP)
+// วิธีใช้: Firebase Console → Firestore Database → Rules → วางไฟล์นี้แล้ว Publish
+// หรือรัน: firebase deploy --only firestore:rules
+// =========================================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function novelRef(novelId) {
+      return /databases/$(database)/documents/novels/$(novelId);
+    }
+
+    function novelData(novelId) {
+      return get(novelRef(novelId)).data;
+    }
+
+    function isPublicNovel(novelId) {
+      return novelData(novelId).visibility == 'public';
+    }
+
+    function isNovelOwner(novelId) {
+      return signedIn() && novelData(novelId).ownerId == request.auth.uid;
+    }
+
+    function canReadNovel(novelId) {
+      return isPublicNovel(novelId) || isNovelOwner(novelId);
+    }
+
+    function isCounterOnlyUpdate() {
+      return request.resource.data.diff(resource.data).affectedKeys()
+        .hasOnly(['viewCount', 'likeCount', 'commentCount']);
+    }
+
+    function isSmallCounterChange() {
+      return request.resource.data.viewCount >= resource.data.viewCount
+        && request.resource.data.viewCount <= resource.data.viewCount + 1
+        && request.resource.data.likeCount >= resource.data.likeCount - 1
+        && request.resource.data.likeCount <= resource.data.likeCount + 1
+        && request.resource.data.commentCount >= resource.data.commentCount - 1
+        && request.resource.data.commentCount <= resource.data.commentCount + 1;
+    }
+
+    // ---------------------------- โปรไฟล์ผู้ใช้ ----------------------------
+    match /users/{uid} {
+      allow read: if isSelf(uid);
+      allow create: if isSelf(uid)
+        && request.resource.data.penName is string
+        && request.resource.data.penName.size() >= 2
+        && request.resource.data.penName.size() <= 40;
+      allow update: if isSelf(uid);
+      allow delete: if false;
+
+      // รายการติดตาม/คั่นหน้า
+      match /bookmarks/{novelId} {
+        allow read: if isSelf(uid);
+        allow create, update: if isSelf(uid);
+        allow delete: if isSelf(uid);
+      }
+    }
+
+    // ------------------------------- นิยาย -------------------------------
+    match /novels/{novelId} {
+      allow read: if resource.data.visibility == 'public'
+        || (signedIn() && resource.data.ownerId == request.auth.uid);
+
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.source == 'cloud'
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.visibility in ['public', 'private'];
+
+      allow update: if signedIn() && (
+        resource.data.ownerId == request.auth.uid
+        || (canReadNovel(novelId) && isCounterOnlyUpdate() && isSmallCounterChange())
+      );
+
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+
+      // -------------------------------- ตอน --------------------------------
+      match /chapters/{chapterId} {
+        allow read: if canReadNovel(novelId);
+        allow create, update, delete: if isNovelOwner(novelId);
+      }
+
+      // ---------------------------- เนื้อหาตอน ----------------------------
+      match /chapterBodies/{chapterId} {
+        allow read: if canReadNovel(novelId);
+        allow create, update, delete: if isNovelOwner(novelId);
+      }
+
+      // ------------------------------ คอมเมนต์ ------------------------------
+      match /comments/{commentId} {
+        allow read: if canReadNovel(novelId);
+        allow create: if signedIn()
+          && canReadNovel(novelId)
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string
+          && request.resource.data.text.size() > 0
+          && request.resource.data.text.size() <= 1000;
+        allow delete: if signedIn() && (
+          resource.data.uid == request.auth.uid || isNovelOwner(novelId)
+        );
+        allow update: if false;
+      }
+
+      // -------------------------------- ถูกใจ -------------------------------
+      match /likes/{uid} {
+        allow read: if canReadNovel(novelId);
+        allow create: if isSelf(uid) && canReadNovel(novelId);
+        allow delete: if isSelf(uid) || isNovelOwner(novelId);
+        allow update: if false;
+      }
+    }
+  }
+}

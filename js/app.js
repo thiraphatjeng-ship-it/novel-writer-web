@@ -1,11 +1,17 @@
 /**
- * app.js — จุดเริ่มต้นของแอป: โหลดค่าตั้งค่า, เตรียมข้อมูล, ผูก router และ header
+ * app.js — จุดเริ่มต้นของแอป: โหลดค่าตั้งค่า, เตรียมข้อมูล, ตรวจสอบบัญชี, ผูก router และ header
  */
 
 import { createRouter } from "./router.js";
 import { repository } from "./store/repository.js";
 import { settings, THEME_LABELS } from "./services/settings-service.js";
-import { dashboardView } from "./views/dashboard-view.js";
+import { auth } from "./auth/auth-service.js";
+import { novelService } from "./services/novel-service.js";
+import { mountAccountMenu } from "./components/account-menu.js";
+import { homeView } from "./views/home-view.js";
+import { novelDetailView } from "./views/novel-detail-view.js";
+import { studioView } from "./views/studio-view.js";
+import { accountView } from "./views/account-view.js";
 import { chaptersView } from "./views/chapters-view.js";
 import { writerView } from "./views/writer-view.js";
 import { readerView } from "./views/reader-view.js";
@@ -14,24 +20,43 @@ import { toast, toastError } from "./components/toast.js";
 
 const THEME_ICON = { light: "sun", sepia: "book", dark: "moon" };
 
-function setupHeader() {
+function setupHeader(router) {
   const button = document.getElementById("theme-toggle");
-  if (!button) return;
+  if (button) {
+    const paint = () => {
+      const theme = settings.get("theme");
+      button.innerHTML = icon(THEME_ICON[theme] || "sun", { size: 18 });
+      button.title = `ธีมปัจจุบัน: ${THEME_LABELS[theme] || "สว่าง"} (คลิกเพื่อสลับ)`;
+      button.setAttribute("aria-label", `สลับธีม ปัจจุบันคือ ${THEME_LABELS[theme] || "สว่าง"}`);
+    };
 
-  const paint = () => {
-    const theme = settings.get("theme");
-    button.innerHTML = icon(THEME_ICON[theme] || "sun", { size: 18 });
-    button.title = `ธีมปัจจุบัน: ${THEME_LABELS[theme] || "สว่าง"} (คลิกเพื่อสลับ)`;
-    button.setAttribute("aria-label", `สลับธีม ปัจจุบันคือ ${THEME_LABELS[theme] || "สว่าง"}`);
+    paint();
+    settings.onChange(paint);
+
+    button.addEventListener("click", () => {
+      const theme = settings.cycleTheme();
+      toast(`เปลี่ยนเป็นธีม${THEME_LABELS[theme]}แล้ว`, { type: "info", duration: 1800 });
+    });
+  }
+
+  const accountMount = document.getElementById("account-mount");
+  if (accountMount) mountAccountMenu(accountMount, { router });
+
+  const navLinks = Array.from(document.querySelectorAll("[data-nav]"));
+  const paintNav = () => {
+    const hash = window.location.hash || "#/";
+    const path = hash.replace(/^#/, "").split("?")[0] || "/";
+    for (const link of navLinks) {
+      const target = link.dataset.nav;
+      let active = false;
+      if (target === "/") active = path === "/" || path.startsWith("/novel/") || path.startsWith("/read/");
+      else active = path === target || path.startsWith(`${target}/`);
+      if (active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    }
   };
-
-  paint();
-  settings.onChange(paint);
-
-  button.addEventListener("click", () => {
-    const theme = settings.cycleTheme();
-    toast(`เปลี่ยนเป็นธีม${THEME_LABELS[theme]}แล้ว`, { type: "info", duration: 1800 });
-  });
+  paintNav();
+  window.addEventListener("hashchange", paintNav);
 }
 
 function showFatal(message, detail = "") {
@@ -67,25 +92,37 @@ async function boot() {
 
   await settings.init();
   await repository.init();
-  setupHeader();
+  await auth.init();
+
+  const footerMeta = document.getElementById("footer-meta");
+  if (footerMeta) {
+    footerMeta.textContent = auth.isFirebase
+      ? "โหมด Firebase: บัญชีและนิยายออนไลน์ซิงก์ผ่าน Firestore"
+      : "โหมด Demo: ข้อมูลทั้งหมดเก็บในเบราว์เซอร์นี้ อย่าลืมสำรองข้อมูลเป็น JSON";
+  }
 
   const router = createRouter(mount);
   router
-    .add("/", dashboardView)
+    .add("/", homeView)
+    .add("/novel/:novelId", novelDetailView)
     .add("/novel/:novelId/chapters", chaptersView)
     .add("/novel/:novelId/write/:chapterId", writerView)
     .add("/read/:novelId", readerView)
-    .add("/read/:novelId/:chapterId", readerView);
+    .add("/read/:novelId/:chapterId", readerView)
+    .add("/studio", studioView)
+    .add("/account", accountView);
 
   // เปิดให้เข้าถึงจาก console สำหรับการตรวจสอบ (ไม่กระทบการทำงานปกติ)
-  window.novelist = { router, repository, settings };
+  window.novelist = { router, repository, settings, auth, novelService };
 
   window.addEventListener("unhandledrejection", (event) => {
     console.error("[Novelist] unhandled rejection", event.reason);
     toastError(event.reason?.message || "เกิดข้อผิดพลาดที่ไม่คาดคิด");
   });
 
+  setupHeader(router);
   router.start();
+
 }
 
 boot().catch((error) => {

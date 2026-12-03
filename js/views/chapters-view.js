@@ -1,35 +1,80 @@
 /**
  * chapters-view.js — หน้าจัดการตอนของนิยายเรื่องหนึ่ง
  * รองรับเพิ่ม/แก้ไข/ลบ/เรียงลำดับ (Drag & Drop + ปุ่มเลื่อนขึ้นลง) และสลับสถานะ
+ * ต้องเป็นเจ้าของนิยายและเข้าสู่ระบบก่อนจึงจะใช้งานได้
  */
 
 import { el, icon, emptyState, formField, formatNumber, formatRelative } from "../utils/dom.js";
-import { repository } from "../store/repository.js";
-import { NOVEL_STATUS, CHAPTER_STATUS } from "../store/schema.js";
+import { NOVEL_STATUS, CHAPTER_STATUS, VISIBILITY } from "../store/schema.js";
+import { auth } from "../auth/auth-service.js";
+import { novelService } from "../services/novel-service.js";
 import { openModal, confirmDialog } from "../components/modal.js";
-import { toast, toastSuccess, toastError, toastWarning } from "../components/toast.js";
-import { openNovelForm } from "./dashboard-view.js";
+import { toastSuccess, toastError, toastWarning } from "../components/toast.js";
+import { openAuthModal } from "../components/auth-modal.js";
+import { openNovelForm } from "./novel-form.js";
 
 export async function chaptersView({ params, router }) {
-  const novel = repository.getNovel(params.novelId);
+  let novel = await novelService.getNovel(params.novelId);
   if (!novel) {
     return {
       element: emptyState({
         iconName: "search",
         title: "ไม่พบนิยายเรื่องนี้",
         message: "นิยายอาจถูกลบไปแล้ว หรือลิงก์ไม่ถูกต้อง",
-        action: el("a", { class: "btn btn--primary", href: "#/" }, "กลับไปที่ชั้นหนังสือ"),
+        action: el("a", { class: "btn btn--primary", href: "#/" }, "กลับไปที่หน้าหลัก"),
       }),
     };
   }
 
-  let chapters = await repository.listChapters(novel.id);
+  if (!auth.user) {
+    return {
+      element: emptyState({
+        iconName: "user",
+        title: "ต้องเข้าสู่ระบบก่อน",
+        message: "การจัดการนิยายและตอนเป็นพื้นที่ของเจ้าของเรื่อง กรุณาเข้าสู่ระบบด้วยบัญชีที่สร้างเรื่องนี้",
+        action: el(
+          "div",
+          { class: "row", style: { justifyContent: "center" } },
+          el(
+            "button",
+            {
+              type: "button",
+              class: "btn btn--primary",
+              onclick: () => openAuthModal({ mode: "login", onSuccess: () => router.render() }),
+            },
+            "เข้าสู่ระบบ"
+          ),
+          el("a", { class: "btn btn--ghost", href: `#/novel/${novel.id}` }, "ดูรายละเอียดนิยาย")
+        ),
+      }),
+    };
+  }
+
+  if (!novelService.isOwner(novel)) {
+    return {
+      element: emptyState({
+        iconName: "x",
+        title: "คุณไม่มีสิทธิ์จัดการนิยายเรื่องนี้",
+        message: "เฉพาะเจ้าของเรื่องเท่านั้นที่เพิ่มหรือแก้ไขตอนได้ แต่คุณยังอ่านนิยายเรื่องนี้ได้ตามปกติ",
+        action: el(
+          "div",
+          { class: "row", style: { justifyContent: "center" } },
+          el("a", { class: "btn btn--primary", href: `#/novel/${novel.id}` }, "ไปที่หน้ารายละเอียด"),
+          el("a", { class: "btn btn--ghost", href: "#/" }, "กลับหน้าหลัก")
+        ),
+      }),
+    };
+  }
+
+  let chapters = await novelService.listChapters(novel);
   let dragId = null;
 
   const listElement = el("ol", { class: "chapter-list", "aria-label": "รายการตอน" });
   const heroStats = el("div", { class: "novel-hero__meta" });
-  const heroDesc = el("p", { class: "novel-hero__desc" });
   const heroBadges = el("div", { class: "novel-hero__meta" });
+  let heroCover = null;
+  let heroTitle = null;
+  let heroDesc = null;
 
   const addButton = el("button", {
     type: "button",
@@ -48,13 +93,13 @@ export async function chaptersView({ params, router }) {
         "a",
         {
           class: "back-link",
-          href: "#/",
+          href: `#/novel/${novel.id}`,
           onclick: (event) => {
             event.preventDefault();
-            router.navigate("/");
+            router.navigate(`/novel/${novel.id}`);
           },
         },
-        html0(icon("arrow-left", { size: 16 }), "ชั้นหนังสือ")
+        html0(icon("arrow-left", { size: 16 }), "รายละเอียดนิยาย")
       )
     ),
     buildHero(),
@@ -76,18 +121,22 @@ export async function chaptersView({ params, router }) {
 
   function buildHero() {
     const status = NOVEL_STATUS[novel.status] || NOVEL_STATUS.draft;
+    const visibility = VISIBILITY[novel.visibility] || VISIBILITY.private;
     const cover = el("div", { class: "novel-hero__cover" });
-    if (novel.cover) {
-      cover.appendChild(el("img", { src: novel.cover, alt: `ปกของ ${novel.title}` }));
-    } else {
-      cover.innerHTML = `<div class="cover-fallback">${icon("book", { size: 28 })}<span>ไม่มีรูปปก</span></div>`;
-    }
+    heroCover = cover;
+    paintCover();
+    heroTitle = el("h1", { class: "novel-hero__title" }, novel.title);
+    heroDesc = el("p", { class: "novel-hero__desc" }, novel.synopsis || "ยังไม่มีคำโปรยสำหรับเรื่องนี้");
 
     heroBadges.replaceChildren(
       el("span", { class: `badge ${status.className}` }, status.label),
-      el("span", { class: "badge badge--soft" }, novel.genre)
+      el("span", { class: "badge badge--soft" }, novel.genre),
+      el(
+        "span",
+        { class: `badge ${novel.visibility === "public" ? "badge--published" : "badge--draft"}` },
+        visibility.label
+      )
     );
-    heroDesc.textContent = novel.synopsis || "ยังไม่มีคำโปรยสำหรับเรื่องนี้";
 
     return el(
       "div",
@@ -96,7 +145,7 @@ export async function chaptersView({ params, router }) {
       el(
         "div",
         { class: "novel-hero__info" },
-        el("h1", { class: "novel-hero__title" }, novel.title),
+        heroTitle,
         heroBadges,
         heroDesc,
         heroStats,
@@ -119,14 +168,52 @@ export async function chaptersView({ params, router }) {
                 novel,
                 router,
                 onDone: () => {
-                  renderHeroStats();
-                  renderList();
+                  reloadNovel().then(() => refreshHeroContent());
                 },
               }),
           })
         )
       )
     );
+  }
+
+  function refreshHeroBadges() {
+    const status = NOVEL_STATUS[novel.status] || NOVEL_STATUS.draft;
+    const visibility = VISIBILITY[novel.visibility] || VISIBILITY.private;
+    heroBadges.replaceChildren(
+      el("span", { class: `badge ${status.className}` }, status.label),
+      el("span", { class: "badge badge--soft" }, novel.genre),
+      el(
+        "span",
+        { class: `badge ${novel.visibility === "public" ? "badge--published" : "badge--draft"}` },
+        visibility.label
+      )
+    );
+  }
+
+  function paintCover() {
+    if (!heroCover) return;
+    heroCover.replaceChildren();
+    if (novel.cover) {
+      heroCover.appendChild(el("img", { src: novel.cover, alt: `ปกของ ${novel.title}` }));
+    } else {
+      heroCover.appendChild(
+        el(
+          "div",
+          { class: "cover-fallback" },
+          el("span", { html: icon("book", { size: 28 }) }),
+          el("span", {}, "ไม่มีรูปปก")
+        )
+      );
+    }
+  }
+
+  function refreshHeroContent() {
+    if (heroTitle) heroTitle.textContent = novel.title;
+    if (heroDesc) heroDesc.textContent = novel.synopsis || "ยังไม่มีคำโปรยสำหรับเรื่องนี้";
+    paintCover();
+    refreshHeroBadges();
+    renderHeroStats();
   }
 
   function addButtonPlaceholder() {
@@ -308,7 +395,7 @@ export async function chaptersView({ params, router }) {
   async function toggleStatus(chapter) {
     const nextStatus = chapter.status === "published" ? "draft" : "published";
     try {
-      await repository.updateChapter(novel.id, chapter.id, { status: nextStatus });
+      await novelService.updateChapter(novel, chapter.id, { status: nextStatus });
       await reload();
       toastSuccess(nextStatus === "published" ? "เผยแพร่ตอนนี้แล้ว" : "เปลี่ยนกลับเป็นแบบร่างแล้ว");
     } catch (error) {
@@ -316,9 +403,16 @@ export async function chaptersView({ params, router }) {
     }
   }
 
+  async function reloadNovel() {
+    const fresh = await novelService.getNovel(novel.id);
+    if (fresh) novel = fresh;
+    return novel;
+  }
+
   async function reload() {
-    chapters = await repository.listChapters(novel.id);
-    renderHeroStats();
+    chapters = await novelService.listChapters(novel);
+    await reloadNovel();
+    refreshHeroContent();
     renderList();
   }
 
@@ -360,7 +454,7 @@ export async function chaptersView({ params, router }) {
               return false;
             }
             try {
-              const chapter = await repository.createChapter(novel.id, {
+              const chapter = await novelService.createChapter(novel, {
                 title,
                 status: statusSelect.value,
               });
@@ -393,7 +487,7 @@ export async function chaptersView({ params, router }) {
               return false;
             }
             try {
-              await repository.updateChapter(novel.id, chapter.id, { title });
+              await novelService.updateChapter(novel, chapter.id, { title });
               await reload();
               toastSuccess("เปลี่ยนชื่อตอนแล้ว");
             } catch (error) {
@@ -415,7 +509,7 @@ export async function chaptersView({ params, router }) {
     });
     if (!ok) return;
     try {
-      await repository.deleteChapter(novel.id, chapter.id);
+      await novelService.deleteChapter(novel, chapter.id);
       await reload();
       toastSuccess("ลบตอนเรียบร้อยแล้ว");
     } catch (error) {
@@ -425,7 +519,7 @@ export async function chaptersView({ params, router }) {
 
   async function moveChapter(chapter, direction) {
     try {
-      await repository.moveChapter(novel.id, chapter.id, direction);
+      await novelService.moveChapter(novel, chapter.id, direction);
       await reload();
     } catch (error) {
       toastError(error?.message || "จัดลำดับไม่สำเร็จ");
@@ -438,7 +532,7 @@ export async function chaptersView({ params, router }) {
     if (targetIndex === -1) return;
     ids.splice(placeAfter ? targetIndex + 1 : targetIndex, 0, sourceId);
     try {
-      await repository.reorderChapters(novel.id, ids);
+      await novelService.reorderChapters(novel, ids);
       await reload();
       toastSuccess("จัดลำดับตอนใหม่แล้ว");
     } catch (error) {

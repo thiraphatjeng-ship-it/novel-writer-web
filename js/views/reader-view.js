@@ -1,62 +1,87 @@
 /**
- * reader-view.js — โหมดทดลองอ่าน: แสดงเฉพาะตอนที่เผยแพร่แล้ว (เว้นแต่เปิดสวิตช์ดูตอนร่าง)
+ * reader-view.js — โหมดอ่านนิยาย
+ * รองรับทุกแหล่งข้อมูล (ตัวอย่าง / ในเครื่อง / Firestore), 3 ธีม,
+ * ปรับขนาดฟอนต์, สารบัญด่วน, จำตำแหน่งอ่านล่าสุด, ถูกใจ/ติดตาม และคอมเมนต์ท้ายตอน
  */
 
 import { el, icon, emptyState, formatNumber, formatRelative } from "../utils/dom.js";
-import { repository } from "../store/repository.js";
-import { THEME_LABELS, THEMES, settings } from "../services/settings-service.js";
+import { novelService } from "../services/novel-service.js";
+import { engagement } from "../services/engagement-service.js";
+import { auth } from "../auth/auth-service.js";
+import { settings, THEME_LABELS, THEMES } from "../services/settings-service.js";
+import { createCommentSection } from "../components/comments.js";
+import { toast, toastError } from "../components/toast.js";
 
 export async function readerView({ params, router }) {
-  const novel = repository.getNovel(params.novelId);
+  const novel = await novelService.getNovel(params.novelId);
   if (!novel) {
     return {
       element: emptyState({
         iconName: "search",
         title: "ไม่พบนิยายเรื่องนี้",
         message: "นิยายอาจถูกลบไปแล้ว หรือลิงก์ไม่ถูกต้อง",
-        action: el("a", { class: "btn btn--primary", href: "#/" }, "กลับไปที่ชั้นหนังสือ"),
+        action: el("a", { class: "btn btn--primary", href: "#/" }, "กลับไปที่หน้าหลัก"),
       }),
     };
   }
 
-  let includeDrafts = settings.get("readerIncludeDrafts") === true;
-  const allChapters = await repository.listChapters(novel.id);
+  const isOwner = novelService.isOwner(novel);
+  let includeDrafts = isOwner && settings.get("readerIncludeDrafts") === true;
+  const allChapters = await novelService.listChapters(novel);
   let visibleChapters = filterChapters();
 
   if (!visibleChapters.length) {
-    const back = el("a", { class: "btn btn--primary", href: `#/novel/${novel.id}/chapters` }, "กลับไปจัดการตอน");
-    const toggle = el("button", {
-      type: "button",
-      class: "btn btn--ghost",
-      onclick: async () => {
-        await settings.set("readerIncludeDrafts", true);
-        router.render();
-      },
-    }, "ดูตอนร่างทั้งหมด");
+    const back = el("a", { class: "btn btn--primary", href: `#/novel/${novel.id}` }, "กลับไปที่รายละเอียด");
+    const toggle = isOwner
+      ? el(
+          "button",
+          {
+            type: "button",
+            class: "btn btn--ghost",
+            onclick: async () => {
+              await settings.set("readerIncludeDrafts", true);
+              includeDrafts = true;
+              visibleChapters = filterChapters();
+              router.render();
+            },
+          },
+          "ดูตอนร่างทั้งหมด"
+        )
+      : null;
     return {
       element: emptyState({
         iconName: "eye",
-        title: includeDrafts ? "ยังไม่มีตอนในเรื่องนี้" : "ยังไม่มีตอนที่เผยแพร่",
-        message: includeDrafts
-          ? "เพิ่มตอนแรกก่อนแล้วกลับมาอ่านอีกครั้ง"
-          : "ตอนทั้งหมดยังเป็นแบบร่าง เปลี่ยนสถานะเป็น \"เผยแพร่แล้ว\" เพื่อให้อ่านได้ หรือกดดูตอนร่าง",
-        action: el("div", { class: "row" }, toggle, back),
+        title: "ยังไม่มีตอนที่เผยแพร่",
+        message: isOwner
+          ? "ตอนทั้งหมดยังเป็นแบบร่าง เปลี่ยนสถานะเป็น \"เผยแพร่แล้ว\" เพื่อให้ผู้อ่านเข้าถึงได้"
+          : "นักเขียนยังไม่ได้เผยแพร่ตอนใดเลย กลับมาใหม่ภายหลังนะ",
+        action: el("div", { class: "row", style: { justifyContent: "center" } }, toggle, back),
       }),
     };
   }
 
   let currentIndex = pickIndex();
-  let chapter = await repository.getChapter(novel.id, visibleChapters[currentIndex].id);
+  let chapter = await novelService.getChapter(novel, visibleChapters[currentIndex].id);
   if (!chapter) {
     currentIndex = 0;
-    chapter = await repository.getChapter(novel.id, visibleChapters[0].id);
+    chapter = await novelService.getChapter(novel, visibleChapters[0].id);
   }
 
-  /* --------------------------------- Elements -------------------------------- */
+  await engagement.recordView(novel);
+  const [isLiked, isBookmarked, likeCount] = await Promise.all([
+    engagement.isLiked(novel),
+    engagement.isBookmarked(novel),
+    engagement.likeCount(novel),
+  ]);
+
+  /* --------------------------------- องค์ประกอบ --------------------------------- */
 
   const progressBar = el("div", { class: "reader__progress" });
-
-  const fontValue = el("span", { class: "small", style: { minWidth: "42px", textAlign: "center" } }, `${settings.get("readerFontSize")}px`);
+  const fontValue = el(
+    "span",
+    { class: "small", style: { minWidth: "42px", textAlign: "center" } },
+    `${settings.get("readerFontSize")}px`
+  );
 
   const themeSelect = el(
     "select",
@@ -77,18 +102,40 @@ export async function readerView({ params, router }) {
     onclick: () => openToc(),
   });
 
-  const draftsButton = el(
+  const draftsButton = isOwner
+    ? el(
+        "button",
+        {
+          type: "button",
+          class: `btn btn--sm ${includeDrafts ? "btn--primary" : "btn--ghost"}`,
+          title: "สลับการแสดงตอนที่เป็นแบบร่าง",
+          onclick: async () => {
+            await settings.set("readerIncludeDrafts", !includeDrafts);
+            router.render();
+          },
+        },
+        includeDrafts ? "ซ่อนตอนร่าง" : "ดูตอนร่าง"
+      )
+    : null;
+
+  const likeButton = el(
     "button",
     {
       type: "button",
-      class: `btn btn--sm ${includeDrafts ? "btn--primary" : "btn--ghost"}`,
-      title: "สลับการแสดงตอนที่เป็นแบบร่าง",
-      onclick: async () => {
-        await settings.set("readerIncludeDrafts", !includeDrafts);
-        router.render();
-      },
-    },
-    includeDrafts ? "ซ่อนตอนร่าง" : "ดูตอนร่าง"
+      class: `btn btn--ghost${isLiked ? " is-active" : ""}`,
+      "aria-pressed": isLiked ? "true" : "false",
+      html: `${icon("heart", { size: 16 })}<span class="like-label">ถูกใจ ${formatNumber(likeCount)}</span>`,
+    }
+  );
+
+  const bookmarkButton = el(
+    "button",
+    {
+      type: "button",
+      class: `btn btn--ghost${isBookmarked ? " is-active" : ""}`,
+      "aria-pressed": isBookmarked ? "true" : "false",
+      html: `${icon("bookmark", { size: 16 })}<span class="bookmark-label">${isBookmarked ? "ติดตามแล้ว" : "ติดตามเรื่องนี้"}</span>`,
+    }
   );
 
   const readerRoot = el(
@@ -105,13 +152,13 @@ export async function readerView({ params, router }) {
           "a",
           {
             class: "back-link",
-            href: `#/novel/${novel.id}/chapters`,
+            href: `#/novel/${novel.id}`,
             onclick: (event) => {
               event.preventDefault();
-              router.navigate(`/novel/${novel.id}/chapters`);
+              router.navigate(`/novel/${novel.id}`);
             },
           },
-          htmlIcon(icon("arrow-left", { size: 16 }), "กลับ")
+          htmlIcon(icon("arrow-left", { size: 16 }), "รายละเอียด")
         ),
         el("span", { class: "reader__title-mini" }, `${novel.title} · ${chapter.title}`)
       ),
@@ -144,7 +191,69 @@ export async function readerView({ params, router }) {
   const scrim = el("div", { class: "reader__scrim", onclick: () => closeToc() });
   const tocPanel = buildTocPanel();
 
-  const element = el("section", { class: "reader-page" }, readerRoot, scrim, tocPanel);
+  const comments = createCommentSection({
+    novel,
+    chapterId: chapter.id,
+    title: `ความคิดเห็นท้ายตอน: ${chapter.title}`,
+    emptyText: "ยังไม่มีความคิดเห็นสำหรับตอนนี้ มาเป็นคนแรกกันเลย",
+  });
+
+  const element = el(
+    "section",
+    { class: "reader-page" },
+    readerRoot,
+    scrim,
+    tocPanel,
+    el("div", { class: "reader__comments" }, comments.element)
+  );
+
+  likeButton.addEventListener("click", async () => {
+    if (!auth.user) {
+      auth.requireLogin({
+        message: "เข้าสู่ระบบเพื่อกดถูกใจนิยายเรื่องนี้",
+        onSuccess: () => likeButton.click(),
+      });
+      return;
+    }
+    try {
+      const result = await engagement.toggleLike(novel);
+      likeButton.classList.toggle("is-active", result.liked);
+      likeButton.setAttribute("aria-pressed", result.liked ? "true" : "false");
+      likeButton.querySelector(".like-label").textContent = `ถูกใจ ${formatNumber(result.count)}`;
+      toast(result.liked ? "เพิ่มในรายการที่ถูกใจแล้ว" : "เอาออกจากรายการที่ถูกใจแล้ว", {
+        type: "success",
+        duration: 1800,
+      });
+    } catch (error) {
+      toastError(error?.message || "กดถูกใจไม่สำเร็จ");
+    }
+  });
+
+  bookmarkButton.addEventListener("click", async () => {
+    if (!auth.user) {
+      auth.requireLogin({
+        message: "เข้าสู่ระบบเพื่อติดตามนิยายเรื่องนี้",
+        onSuccess: () => bookmarkButton.click(),
+      });
+      return;
+    }
+    try {
+      const bookmarked = await engagement.toggleBookmark(novel, chapter.id);
+      bookmarkButton.classList.toggle("is-active", bookmarked);
+      bookmarkButton.setAttribute("aria-pressed", bookmarked ? "true" : "false");
+      bookmarkButton.querySelector(".bookmark-label").textContent = bookmarked
+        ? "ติดตามแล้ว"
+        : "ติดตามเรื่องนี้";
+      toast(bookmarked ? "ติดตามนิยายเรื่องนี้แล้ว" : "เลิกติดตามนิยายเรื่องนี้แล้ว", {
+        type: "success",
+        duration: 1900,
+      });
+    } catch (error) {
+      toastError(error?.message || "ติดตามนิยายไม่สำเร็จ");
+    }
+  });
+
+  /* --------------------------------- ฟังก์ชัน --------------------------------- */
 
   function htmlIcon(markup, suffixText = "") {
     const wrapper = document.createElement("span");
@@ -197,7 +306,24 @@ export async function readerView({ params, router }) {
           ` · แก้ไข ${formatRelative(chapter.updatedAt)}`
       ),
       content,
-      buildPager()
+      el("div", { class: "reader__engage" }, likeButton, bookmarkButton),
+      buildPager(),
+      el(
+        "p",
+        { class: "reader__novel-link" },
+        el(
+          "a",
+          {
+            class: "link-btn",
+            href: `#/novel/${novel.id}`,
+            onclick: (event) => {
+              event.preventDefault();
+              router.navigate(`/novel/${novel.id}`);
+            },
+          },
+          "ดูรายละเอียดนิยายและความคิดเห็นท้ายเรื่อง →"
+        )
+      )
     );
   }
 
@@ -328,6 +454,7 @@ export async function readerView({ params, router }) {
 
   function destroy() {
     unsubscribe();
+    comments.destroy();
     window.removeEventListener("scroll", onScroll);
     window.removeEventListener("keydown", onKeydown);
   }
@@ -335,7 +462,7 @@ export async function readerView({ params, router }) {
   applyReaderSettings();
   onScroll();
   settings.setLastRead(novel.id, chapter.id);
-
+  engagement.touchBookmark(novel, chapter.id).catch(() => {});
 
   return { element, destroy };
 }

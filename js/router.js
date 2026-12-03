@@ -180,7 +180,7 @@ export class Router {
     const link = el(
       "a",
       { class: "btn btn--primary", href: "#/", onclick: (event) => { event.preventDefault(); this.navigate("/"); } },
-      "กลับไปที่ชั้นหนังสือ"
+      "กลับไปที่หน้าหลัก"
     );
     return emptyState({
       iconName: "search",

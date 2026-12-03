@@ -2,29 +2,71 @@
  * writer-view.js — หน้าเขียนนิยาย: ตัวนับคำ/ตัวอักษร, Auto-save, ปรับขนาดฟอนต์และธีม
  */
 
-import { el, icon, emptyState, formatNumber, formatRelative } from "../utils/dom.js";
+import { el, icon, emptyState, formatNumber } from "../utils/dom.js";
 import { debounce } from "../utils/debounce.js";
 import { countText, readingMinutes } from "../utils/text-stats.js";
-import { repository } from "../store/repository.js";
 import { CHAPTER_STATUS } from "../store/schema.js";
 import { settings, THEME_LABELS, THEMES } from "../services/settings-service.js";
+import { novelService } from "../services/novel-service.js";
+import { auth } from "../auth/auth-service.js";
 import { AutosaveService } from "../services/autosave-service.js";
+import { openAuthModal } from "../components/auth-modal.js";
 import { toast, toastSuccess, toastError } from "../components/toast.js";
 
 export async function writerView({ params, router }) {
-  const novel = repository.getNovel(params.novelId);
+  const novel = await novelService.getNovel(params.novelId);
   if (!novel) {
     return {
       element: emptyState({
         iconName: "search",
         title: "ไม่พบนิยายเรื่องนี้",
         message: "นิยายอาจถูกลบไปแล้ว หรือลิงก์ไม่ถูกต้อง",
-        action: el("a", { class: "btn btn--primary", href: "#/" }, "กลับไปที่ชั้นหนังสือ"),
+        action: el("a", { class: "btn btn--primary", href: "#/" }, "กลับไปที่หน้าหลัก"),
       }),
     };
   }
 
-  const chapter = await repository.getChapter(novel.id, params.chapterId);
+  if (!auth.user) {
+    return {
+      element: emptyState({
+        iconName: "user",
+        title: "ต้องเข้าสู่ระบบก่อน",
+        message: "พื้นที่เขียนนิยายเป็นของผู้เขียนเรื่องนี้ กรุณาเข้าสู่ระบบก่อนเริ่มเขียน",
+        action: el(
+          "div",
+          { class: "row", style: { justifyContent: "center" } },
+          el(
+            "button",
+            {
+              type: "button",
+              class: "btn btn--primary",
+              onclick: () => openAuthModal({ mode: "login", onSuccess: () => router.render() }),
+            },
+            "เข้าสู่ระบบ"
+          ),
+          el("a", { class: "btn btn--ghost", href: `#/novel/${novel.id}` }, "ดูรายละเอียดนิยาย")
+        ),
+      }),
+    };
+  }
+
+  if (!novelService.isOwner(novel)) {
+    return {
+      element: emptyState({
+        iconName: "x",
+        title: "คุณไม่มีสิทธิ์เขียนนิยายเรื่องนี้",
+        message: "เฉพาะเจ้าของเรื่องเท่านั้นที่แก้ไขเนื้อหาได้ แต่คุณยังอ่านนิยายเรื่องนี้ได้",
+        action: el(
+          "div",
+          { class: "row", style: { justifyContent: "center" } },
+          el("a", { class: "btn btn--primary", href: `#/novel/${novel.id}` }, "ไปที่หน้ารายละเอียด"),
+          el("a", { class: "btn btn--ghost", href: "#/" }, "กลับหน้าหลัก")
+        ),
+      }),
+    };
+  }
+
+  const chapter = await novelService.getChapter(novel, params.chapterId);
   if (!chapter) {
     return {
       element: emptyState({
@@ -197,7 +239,7 @@ export async function writerView({ params, router }) {
   const autosave = new AutosaveService({
     delay: 700,
     onSave: async (text) => {
-      await repository.updateChapter(novel.id, chapter.id, { content: text });
+      await novelService.updateChapter(novel, chapter.id, { content: text });
       savedAt = Date.now();
     },
     onStatus: (status) => renderSaveStatus(status),
@@ -205,7 +247,7 @@ export async function writerView({ params, router }) {
 
   const titleSaver = debounce(async (value) => {
     try {
-      await repository.updateChapter(novel.id, chapter.id, { title: value });
+      await novelService.updateChapter(novel, chapter.id, { title: value });
       savedAt = Date.now();
     } catch (error) {
       toastError(error?.message || "บันทึกชื่อตอนไม่สำเร็จ");
@@ -283,7 +325,7 @@ export async function writerView({ params, router }) {
   async function togglePublish() {
     const next = chapter.status === "published" ? "draft" : "published";
     try {
-      await repository.updateChapter(novel.id, chapter.id, { status: next });
+      await novelService.updateChapter(novel, chapter.id, { status: next });
       chapter.status = next;
       updateStatusLabel();
       toastSuccess(next === "published" ? "เผยแพร่ตอนนี้แล้ว" : "เปลี่ยนกลับเป็นแบบร่างแล้ว");

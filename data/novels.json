@@ -1,0 +1,1208 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-02T03:48:09.118Z",
+  "author": "Novelist Official",
+  "novels": [
+    {
+      "id": "nvl_seed_main",
+      "source": "sample",
+      "ownerId": "sample",
+      "authorName": "Novelist Official",
+      "title": "คัมภีร์วิถีเซียน : ตำนานหลัวหมิง",
+      "synopsis": "หลัวหมิง เด็กหนุ่มผู้มีดวงตาสีม่วงจากหมู่บ้านชิงซาน ต้องก้าวเข้าสู่โลกของผู้บำเพ็ญเซียน หลังจากพบผู้บาดเจ็บลึกลับจากฟากฟ้า การเดินทางของเขานำไปสู่สำนักใหญ่ เคล็ดวิชาโบราณ ศัตรูที่แข็งแกร่งขึ้นทุกก้าว และคำสัญญาที่ต้องรักษาไว้จนถึงปลายทางแห่งวิถีเซียน",
+      "genre": "แฟนตาซี",
+      "tags": [
+        "เซียน",
+        "กำลังภายใน",
+        "ผจญภัย",
+        "แฟนตาซีตะวันออก"
+      ],
+      "cover": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20960%22%20width%3D%22640%22%20height%3D%22960%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230b1020%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220.55%22%20stop-color%3D%22%23141c33%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b14%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3CradialGradient%20id%3D%22glow%22%20cx%3D%220.5%22%20cy%3D%220.5%22%20r%3D%220.5%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f3e6b8%22%20stop-opacity%3D%220.55%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f3e6b8%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22640%22%20height%3D%22960%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22286%22%20r%3D%22210%22%20fill%3D%22url(%23glow)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22286%22%20r%3D%22118%22%20fill%3D%22%23f3e6b8%22%20opacity%3D%220.16%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22286%22%20r%3D%22118%22%20fill%3D%22none%22%20stroke%3D%22%23e8c97a%22%20stroke-opacity%3D%220.35%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M0%20724%20L118%20648%20L224%20704%20L334%20604%20L452%20694%20L562%20626%20L640%20684%20L640%20960%20L0%20960%20Z%22%20fill%3D%22%230a0f1c%22%20opacity%3D%220.9%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M0%20796%20L142%20726%20L262%20776%20L382%20696%20L502%20764%20L640%20704%20L640%20960%20L0%20960%20Z%22%20fill%3D%22%23060912%22%2F%3E%0A%20%20%3Crect%20x%3D%2230%22%20y%3D%2230%22%20width%3D%22580%22%20height%3D%22900%22%20rx%3D%228%22%20fill%3D%22none%22%20stroke%3D%22%23e8c97a%22%20stroke-opacity%3D%220.5%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3Crect%20x%3D%2242%22%20y%3D%2242%22%20width%3D%22556%22%20height%3D%22876%22%20rx%3D%226%22%20fill%3D%22none%22%20stroke%3D%22%23e8c97a%22%20stroke-opacity%3D%220.16%22%20stroke-width%3D%221%22%2F%3E%0A%20%20%3Ctext%20x%3D%22320%22%20y%3D%22452%22%20text-anchor%3D%22middle%22%20fill%3D%22%23e8c97a%22%20font-size%3D%2228%22%20letter-spacing%3D%225%22%20font-family%3D%22'IBM%20Plex%20Sans%20Thai'%2C'Sarabun'%2Csans-serif%22%3E%E0%B8%84%E0%B8%B1%E0%B8%A1%E0%B8%A0%E0%B8%B5%E0%B8%A3%E0%B9%8C%E0%B8%A7%E0%B8%B4%E0%B8%96%E0%B8%B5%E0%B9%80%E0%B8%8B%E0%B8%B5%E0%B8%A2%E0%B8%99%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22320%22%20y%3D%22546%22%20text-anchor%3D%22middle%22%20fill%3D%22%23f6ecd2%22%20font-size%3D%2256%22%20font-weight%3D%22600%22%20font-family%3D%22'Noto%20Serif%20Thai'%2C'Sarabun'%2Cserif%22%3E%E0%B8%95%E0%B8%B3%E0%B8%99%E0%B8%B2%E0%B8%99%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%A7%E0%B8%AB%E0%B8%A1%E0%B8%B4%E0%B8%87%3C%2Ftext%3E%0A%20%20%3Cline%20x1%3D%22212%22%20y1%3D%22610%22%20x2%3D%22428%22%20y2%3D%22610%22%20stroke%3D%22%23e8c97a%22%20stroke-opacity%3D%220.45%22%20stroke-width%3D%221.5%22%2F%3E%0A%20%20%3Ctext%20x%3D%22320%22%20y%3D%22654%22%20text-anchor%3D%22middle%22%20fill%3D%22%239fb0cf%22%20font-size%3D%2218%22%20letter-spacing%3D%224%22%20font-family%3D%22'IBM%20Plex%20Sans%20Thai'%2C'Sarabun'%2Csans-serif%22%3ENOVELIST%20%C2%B7%20SEED%20EDITION%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "coverThumb": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20960%22%20width%3D%22640%22%20height%3D%22960%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230b1020%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220.55%22%20stop-color%3D%22%23141c33%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b14%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3CradialGradient%20id%3D%22glow%22%20cx%3D%220.5%22%20cy%3D%220.5%22%20r%3D%220.5%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23f3e6b8%22%20stop-opacity%3D%220.55%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23f3e6b8%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22640%22%20height%3D%22960%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22286%22%20r%3D%22210%22%20fill%3D%22url(%23glow)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22286%22%20r%3D%22118%22%20fill%3D%22%23f3e6b8%22%20opacity%3D%220.16%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22286%22%20r%3D%22118%22%20fill%3D%22none%22%20stroke%3D%22%23e8c97a%22%20stroke-opacity%3D%220.35%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M0%20724%20L118%20648%20L224%20704%20L334%20604%20L452%20694%20L562%20626%20L640%20684%20L640%20960%20L0%20960%20Z%22%20fill%3D%22%230a0f1c%22%20opacity%3D%220.9%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M0%20796%20L142%20726%20L262%20776%20L382%20696%20L502%20764%20L640%20704%20L640%20960%20L0%20960%20Z%22%20fill%3D%22%23060912%22%2F%3E%0A%20%20%3Crect%20x%3D%2230%22%20y%3D%2230%22%20width%3D%22580%22%20height%3D%22900%22%20rx%3D%228%22%20fill%3D%22none%22%20stroke%3D%22%23e8c97a%22%20stroke-opacity%3D%220.5%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3Crect%20x%3D%2242%22%20y%3D%2242%22%20width%3D%22556%22%20height%3D%22876%22%20rx%3D%226%22%20fill%3D%22none%22%20stroke%3D%22%23e8c97a%22%20stroke-opacity%3D%220.16%22%20stroke-width%3D%221%22%2F%3E%0A%20%20%3Ctext%20x%3D%22320%22%20y%3D%22452%22%20text-anchor%3D%22middle%22%20fill%3D%22%23e8c97a%22%20font-size%3D%2228%22%20letter-spacing%3D%225%22%20font-family%3D%22'IBM%20Plex%20Sans%20Thai'%2C'Sarabun'%2Csans-serif%22%3E%E0%B8%84%E0%B8%B1%E0%B8%A1%E0%B8%A0%E0%B8%B5%E0%B8%A3%E0%B9%8C%E0%B8%A7%E0%B8%B4%E0%B8%96%E0%B8%B5%E0%B9%80%E0%B8%8B%E0%B8%B5%E0%B8%A2%E0%B8%99%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22320%22%20y%3D%22546%22%20text-anchor%3D%22middle%22%20fill%3D%22%23f6ecd2%22%20font-size%3D%2256%22%20font-weight%3D%22600%22%20font-family%3D%22'Noto%20Serif%20Thai'%2C'Sarabun'%2Cserif%22%3E%E0%B8%95%E0%B8%B3%E0%B8%99%E0%B8%B2%E0%B8%99%E0%B8%AB%E0%B8%A5%E0%B8%B1%E0%B8%A7%E0%B8%AB%E0%B8%A1%E0%B8%B4%E0%B8%87%3C%2Ftext%3E%0A%20%20%3Cline%20x1%3D%22212%22%20y1%3D%22610%22%20x2%3D%22428%22%20y2%3D%22610%22%20stroke%3D%22%23e8c97a%22%20stroke-opacity%3D%220.45%22%20stroke-width%3D%221.5%22%2F%3E%0A%20%20%3Ctext%20x%3D%22320%22%20y%3D%22654%22%20text-anchor%3D%22middle%22%20fill%3D%22%239fb0cf%22%20font-size%3D%2218%22%20letter-spacing%3D%224%22%20font-family%3D%22'IBM%20Plex%20Sans%20Thai'%2C'Sarabun'%2Csans-serif%22%3ENOVELIST%20%C2%B7%20SEED%20EDITION%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "status": "ongoing",
+      "visibility": "public",
+      "chapterCount": 82,
+      "publishedCount": 81,
+      "wordCount": 173773,
+      "viewCount": 0,
+      "likeCount": 0,
+      "commentCount": 0,
+      "createdAt": 1796176800000,
+      "updatedAt": 1796176800000,
+      "publishedAt": 1796176800000,
+      "featured": true,
+      "chapters": [
+        {
+          "id": "chp_seed_main_001",
+          "title": "หมู่บ้านชิงซาน",
+          "order": 1,
+          "status": "published",
+          "wordCount": 1098,
+          "charCount": 4421,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_002",
+          "title": "ผู้บาดเจ็บจากฟากฟ้า",
+          "order": 2,
+          "status": "published",
+          "wordCount": 929,
+          "charCount": 3729,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_003",
+          "title": "ประตูสู่โลกผู้บำเพ็ญ",
+          "order": 3,
+          "status": "published",
+          "wordCount": 1085,
+          "charCount": 4485,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_004",
+          "title": "การพบกันของสองโลก",
+          "order": 4,
+          "status": "published",
+          "wordCount": 1033,
+          "charCount": 4275,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_005",
+          "title": "โลกที่กว้างใหญ่",
+          "order": 5,
+          "status": "published",
+          "wordCount": 4440,
+          "charCount": 18549,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_006",
+          "title": "ก้าวแรก",
+          "order": 6,
+          "status": "published",
+          "wordCount": 2035,
+          "charCount": 8277,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_007",
+          "title": "การจากลา",
+          "order": 7,
+          "status": "published",
+          "wordCount": 1789,
+          "charCount": 7354,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_008",
+          "title": "คมดาบแห่งชิงซาน",
+          "order": 8,
+          "status": "published",
+          "wordCount": 1691,
+          "charCount": 6848,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_009",
+          "title": "พลังของผู้บำเพ็ญ",
+          "order": 9,
+          "status": "published",
+          "wordCount": 1682,
+          "charCount": 6943,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_010",
+          "title": "ผู้บำเพ็ญแห่งหมู่บ้านชิงซาน",
+          "order": 10,
+          "status": "published",
+          "wordCount": 1480,
+          "charCount": 5997,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_011",
+          "title": "การต่อสู้ครั้งแรก",
+          "order": 11,
+          "status": "published",
+          "wordCount": 1804,
+          "charCount": 7107,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_012",
+          "title": "ชัยชนะแรกของหลัวหมิง",
+          "order": 12,
+          "status": "published",
+          "wordCount": 1798,
+          "charCount": 7149,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_013",
+          "title": "การตัดสินใจ",
+          "order": 13,
+          "status": "published",
+          "wordCount": 1401,
+          "charCount": 5472,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_014",
+          "title": "ก่อนออกเดินทาง",
+          "order": 14,
+          "status": "published",
+          "wordCount": 1441,
+          "charCount": 5770,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_015",
+          "title": "ก้าวออกจากบ้าน",
+          "order": 15,
+          "status": "published",
+          "wordCount": 1799,
+          "charCount": 7041,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_016",
+          "title": "การพบพานครั้งแรก",
+          "order": 16,
+          "status": "published",
+          "wordCount": 2339,
+          "charCount": 9265,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_017",
+          "title": "ซากสำนักร้าง",
+          "order": 17,
+          "status": "published",
+          "wordCount": 2476,
+          "charCount": 9676,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_018",
+          "title": "วาสนาในซากสำนัก",
+          "order": 18,
+          "status": "published",
+          "wordCount": 2286,
+          "charCount": 8954,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_019",
+          "title": "ผู้มาเยือนจากสำนักชิงอวิ๋น",
+          "order": 19,
+          "status": "published",
+          "wordCount": 1805,
+          "charCount": 6960,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_020",
+          "title": "สำนักชิงอวิ๋น",
+          "order": 20,
+          "status": "published",
+          "wordCount": 2519,
+          "charCount": 9776,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_021",
+          "title": "การประลองแห่งสำนักชิงอวิ๋น (ภาค 1)",
+          "order": 21,
+          "status": "published",
+          "wordCount": 1598,
+          "charCount": 6689,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_022",
+          "title": "การประลองแห่งสำนักชิงอวิ๋น (ภาค 2)",
+          "order": 22,
+          "status": "published",
+          "wordCount": 1549,
+          "charCount": 6370,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_023",
+          "title": "มุ่งสู่วิถีไท่ชิง",
+          "order": 23,
+          "status": "published",
+          "wordCount": 3232,
+          "charCount": 12256,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_024",
+          "title": "เริ่มออกเดินทางสู่สำนักไท่ชิง",
+          "order": 24,
+          "status": "published",
+          "wordCount": 2084,
+          "charCount": 8140,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_025",
+          "title": "ศิลาตรวจสอบและสายเลือดตระกูลใหญ่",
+          "order": 25,
+          "status": "published",
+          "wordCount": 1972,
+          "charCount": 7705,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_026",
+          "title": "ค่ายกลสะท้อนจิตใจและยอดฝีมือหลิงจิ้งอู่",
+          "order": 26,
+          "status": "published",
+          "wordCount": 2169,
+          "charCount": 8644,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_027",
+          "title": "คมกระบี่ทองชาดสะท้านลานประลอง",
+          "order": 27,
+          "status": "published",
+          "wordCount": 2123,
+          "charCount": 8504,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_028",
+          "title": "ประกายกระบี่เมฆาคล้อยและการเลือกของหลัวหมิง",
+          "order": 28,
+          "status": "published",
+          "wordCount": 1538,
+          "charCount": 6157,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_029",
+          "title": "หกหุบเขาสำนักไท่ชิงและคำมั่นแห่งจิ่วเจี้ยนเฟิง",
+          "order": 29,
+          "status": "published",
+          "wordCount": 2066,
+          "charCount": 8169,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_030",
+          "title": "โอสถฟื้นฟู สู่กลั่นปราณขั้นเก้า และสารสื่อสารนับร้อย",
+          "order": 30,
+          "status": "published",
+          "wordCount": 1832,
+          "charCount": 7260,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_031",
+          "title": "ประกายกระบี่ทองชาดสะท้านยอดเขาเมฆา",
+          "order": 31,
+          "status": "published",
+          "wordCount": 2524,
+          "charCount": 10130,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_032",
+          "title": "โทสะแห่งจิ่วเจี้ยนเฟิง และการปิดด่านหนึ่งปี",
+          "order": 32,
+          "status": "published",
+          "wordCount": 2047,
+          "charCount": 8182,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_033",
+          "title": "รวมพลหอภารกิจ กระจกสะท้อนคลื่น และเรือเหาะสู่เจียงหลง",
+          "order": 33,
+          "status": "published",
+          "wordCount": 1641,
+          "charCount": 6699,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_034",
+          "title": "ฝ่าเวหาเจ็ดราตรี ย่างเหยียบเจียงหลง และเงาทมิฬแห่งสำนักเสวียนซือ",
+          "order": 34,
+          "status": "published",
+          "wordCount": 2810,
+          "charCount": 11174,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_035",
+          "title": "คลื่นลมตลาดมืด ปะทะเสวียนซือ และประตูสู่ค่ายกลสุสานนิรันดร์",
+          "order": 35,
+          "status": "published",
+          "wordCount": 2288,
+          "charCount": 9088,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_036",
+          "title": "เพลิงทองสังหารวานร ฆ่าล้างเสวียนซือ และม่านค่ายกลก่อนทะลวงขั้น",
+          "order": 36,
+          "status": "published",
+          "wordCount": 2509,
+          "charCount": 10058,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_037",
+          "title": "หลอมโอสถปิดด่าน คลื่นลมมืดแปดทิศ และเพลิงแค้นสำนักเสวียนซือ",
+          "order": 37,
+          "status": "published",
+          "wordCount": 2108,
+          "charCount": 8571,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_038",
+          "title": "พยานแห่งจิ่วฮวาและก้าวสู่สร้างรากฐาน",
+          "order": 38,
+          "status": "published",
+          "wordCount": 1540,
+          "charCount": 6014,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_039",
+          "title": "วงล้อกระบี่ผลาญสุญตา และเงามืดแห่งเสวียนซือ",
+          "order": 39,
+          "status": "published",
+          "wordCount": 2121,
+          "charCount": 8437,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_040",
+          "title": "เคล็ดวิชากลไกโบราณ และข้อแลกเปลี่ยนแห่งยอดเขาอวี่โซ่ว",
+          "order": 40,
+          "status": "published",
+          "wordCount": 1396,
+          "charCount": 5509,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_041",
+          "title": "คมเขี้ยวพยัคฆ์กลไก และเพลงกระบี่สะท้านพสุธา",
+          "order": 41,
+          "status": "published",
+          "wordCount": 2796,
+          "charCount": 11158,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_042",
+          "title": "ทะลวงขั้นกลาง ขุมกำลังใหม่ และคำสัญญาร่วมสัญจร",
+          "order": 42,
+          "status": "published",
+          "wordCount": 1849,
+          "charCount": 7179,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_043",
+          "title": "ภารกิจกวาดล้างลัทธิโลหิต และการหวนคืนสู่สำนักชิงอวิ๋น",
+          "order": 43,
+          "status": "published",
+          "wordCount": 2306,
+          "charCount": 9011,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_044",
+          "title": "ความทรงจำแห่งสำนักชิงอวิ๋น และการสกัดโลหิตสร้างปาฏิหาริย์",
+          "order": 44,
+          "status": "published",
+          "wordCount": 2892,
+          "charCount": 11288,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_045",
+          "title": "กับดักราตรี แดนสังหาร และคมกระบี่สะท้านแตกหน่อ",
+          "order": 45,
+          "status": "published",
+          "wordCount": 3327,
+          "charCount": 13326,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_046",
+          "title": "คืนถิ่นชิงซาน เซียนเฒ่ากำมะลอ และคำท้าประลองบิดา",
+          "order": 46,
+          "status": "published",
+          "wordCount": 3259,
+          "charCount": 12758,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_047",
+          "title": "คมดาบรำลึกความหลัง การหวนคืนของบุตรชาย และความลับในเรือนหลัว",
+          "order": 47,
+          "status": "published",
+          "wordCount": 2522,
+          "charCount": 9839,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_048",
+          "title": "หลัวหลิงเอ๋อร์น้องสาวตัวน้อย ปาฏิหาริย์เบิกรากวิญญาณ และตระกูลเซียนแห่งชิงซาน",
+          "order": 48,
+          "status": "published",
+          "wordCount": 5084,
+          "charCount": 19743,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_049",
+          "title": "มรดกวิชาปู่ทวด หุ่นเชิดพิทักษ์ชิงซาน และเหินเวหาสู่สำนักชิงอวิ๋น",
+          "order": 49,
+          "status": "published",
+          "wordCount": 3618,
+          "charCount": 14078,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_050",
+          "title": "สัญจรข้ามพงไพร แวะพักเมืองติงเอ๋อร์ และเส้นทางสู่ชิงอวิ๋น",
+          "order": 50,
+          "status": "published",
+          "wordCount": 2821,
+          "charCount": 10909,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_051",
+          "title": "แดนเมฆาครามชิงอวิ๋น การต้อนรับของเจ้าสำนัก และรากฐานใหม่ของตระกูลหลัว",
+          "order": 51,
+          "status": "published",
+          "wordCount": 4040,
+          "charCount": 15833,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_052",
+          "title": "รวมพลหวนคืน มุ่งหน้าสู่ไท่ชิง และปณิธานแห่งการปิดด่าน",
+          "order": 52,
+          "status": "published",
+          "wordCount": 2796,
+          "charCount": 10922,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_053",
+          "title": "ชื่อเสียงสะท้านสำนัก หอการค้ายอดเขาหลัก และร่มดารากลืนนภา",
+          "order": 53,
+          "status": "published",
+          "wordCount": 4644,
+          "charCount": 18454,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_054",
+          "title": "เงามืดนอกขุนเขา",
+          "order": 54,
+          "status": "published",
+          "wordCount": 1360,
+          "charCount": 5506,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_055",
+          "title": "สามกระบี่ประจัญบาน",
+          "order": 55,
+          "status": "published",
+          "wordCount": 1212,
+          "charCount": 4940,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_056",
+          "title": "วงล้อเพลิงผลาญสุญตา",
+          "order": 56,
+          "status": "published",
+          "wordCount": 1219,
+          "charCount": 5089,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_057",
+          "title": "คมกระบี่ตัดเงา และเงื้อมเงาแตกหน่อ",
+          "order": 57,
+          "status": "published",
+          "wordCount": 3192,
+          "charCount": 12850,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_058",
+          "title": "อาจารย์ลุงจากยอดเขาอวิ๋นเซวีย",
+          "order": 58,
+          "status": "published",
+          "wordCount": 1627,
+          "charCount": 6445,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_059",
+          "title": "ตื่นที่หอโอสถ",
+          "order": 59,
+          "status": "published",
+          "wordCount": 1748,
+          "charCount": 6770,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_060",
+          "title": "จดหมายจากไท่ชิง",
+          "order": 60,
+          "status": "published",
+          "wordCount": 1225,
+          "charCount": 4691,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_061",
+          "title": "การพบหน้า และแขกเยือนจากชิงอวิ๋น",
+          "order": 61,
+          "status": "published",
+          "wordCount": 1169,
+          "charCount": 4609,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_062",
+          "title": "เจ็ดวันฟื้นฟู และวันที่หอโอสถแตก",
+          "order": 62,
+          "status": "published",
+          "wordCount": 2505,
+          "charCount": 9506,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_063",
+          "title": "ถ้ำเล็กๆ ที่อบอุ่นที่สุดในไท่ชิง",
+          "order": 63,
+          "status": "published",
+          "wordCount": 2022,
+          "charCount": 7638,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_064",
+          "title": "จูบแรกที่หน้าผา และยอดเขาอวิ๋นเซวีย",
+          "order": 64,
+          "status": "published",
+          "wordCount": 2059,
+          "charCount": 7963,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_065",
+          "title": "จัดทัพ 4 เหมือง และผู้นำที่อายุน้อยที่สุด",
+          "order": 65,
+          "status": "published",
+          "wordCount": 1106,
+          "charCount": 4430,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_066",
+          "title": "กับดักแดนเหนือ",
+          "order": 66,
+          "status": "published",
+          "wordCount": 1153,
+          "charCount": 4596,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_067",
+          "title": "1 ต่อ 30 การใช้มดต่อสู้ครั้งแรก",
+          "order": 67,
+          "status": "published",
+          "wordCount": 1840,
+          "charCount": 7176,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_068",
+          "title": "ชัยชนะและรางวัล 10%",
+          "order": 68,
+          "status": "published",
+          "wordCount": 968,
+          "charCount": 3816,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_069",
+          "title": "ว่างศึกสู่เรือน มุ่งสู่เมืองหนานตง",
+          "order": 69,
+          "status": "published",
+          "wordCount": 958,
+          "charCount": 3692,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_070",
+          "title": "ร้านของเฒ่าแก่เจี้ยนอู่เค่อ",
+          "order": 70,
+          "status": "published",
+          "wordCount": 2288,
+          "charCount": 8823,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_071",
+          "title": "ศึกประมูลหนานตง และกลิ่นอายฆ่าฟันกลางนคร",
+          "order": 71,
+          "status": "published",
+          "wordCount": 1846,
+          "charCount": 7212,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_072",
+          "title": "เถ้าแก่เจี้ยนลงมือ และแผนที่อุโมงค์ที่สอง",
+          "order": 72,
+          "status": "published",
+          "wordCount": 1901,
+          "charCount": 7295,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_073",
+          "title": "ของขวัญจากหนานตง",
+          "order": 73,
+          "status": "published",
+          "wordCount": 1666,
+          "charCount": 6342,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_074",
+          "title": "ประลองสี่คู่",
+          "order": 74,
+          "status": "published",
+          "wordCount": 2271,
+          "charCount": 8909,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_075",
+          "title": "ปะทะรองเจ้าสำนักกู่ ใช้วงล้อกระบี่ผลาญสุญตา",
+          "order": 75,
+          "status": "published",
+          "wordCount": 2635,
+          "charCount": 10637,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_076",
+          "title": "ก่อนศึกใหญ่แห่งไท่ชิง",
+          "order": 76,
+          "status": "published",
+          "wordCount": 3087,
+          "charCount": 11834,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_077",
+          "title": "ศิษย์ 44 คนแห่งจิ่วเจี้ยนเฟิง",
+          "order": 77,
+          "status": "published",
+          "wordCount": 2498,
+          "charCount": 9729,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_078",
+          "title": "ห้าคนสุดท้าย",
+          "order": 78,
+          "status": "published",
+          "wordCount": 2589,
+          "charCount": 10211,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_079",
+          "title": "หนึ่งสัปดาห์ก่อนศึกใหญ่",
+          "order": 79,
+          "status": "published",
+          "wordCount": 3623,
+          "charCount": 14079,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_080",
+          "title": "ประลองรอบแรก",
+          "order": 80,
+          "status": "published",
+          "wordCount": 1727,
+          "charCount": 6788,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_081",
+          "title": "อสรพิษเกล็ดเงิน",
+          "order": 81,
+          "status": "published",
+          "wordCount": 2248,
+          "charCount": 8940,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_main_082",
+          "title": "ตอนที่ 81",
+          "order": 82,
+          "status": "draft",
+          "wordCount": 0,
+          "charCount": 0,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        }
+      ]
+    },
+    {
+      "id": "nvl_seed_world",
+      "source": "sample",
+      "ownerId": "sample",
+      "authorName": "Novelist Official",
+      "title": "คัมภีร์วิถีเซียน · คลังข้อมูลประกอบ",
+      "synopsis": "รวมข้อมูลประกอบการเขียนจาก Notion: ตัวละคร ระดับพลัง สำนักทั้งแปด เคล็ดวิชา ของวิเศษ สัตว์อสูร แผนที่โลก และไทม์ไลน์ของหลัวหมิง — ใช้เป็นคลังอ้างอิงเวลาต้องการ คงความสม่ำเสมอของโลกในเรื่อง",
+      "genre": "อื่น ๆ",
+      "tags": [
+        "คลังข้อมูล",
+        "โลกนิยาย",
+        "คู่มือนักเขียน"
+      ],
+      "cover": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20960%22%20width%3D%22640%22%20height%3D%22960%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230b1020%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220.55%22%20stop-color%3D%22%23141c33%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b14%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3CradialGradient%20id%3D%22glow%22%20cx%3D%220.5%22%20cy%3D%220.5%22%20r%3D%220.5%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23bfe9dd%22%20stop-opacity%3D%220.55%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23bfe9dd%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22640%22%20height%3D%22960%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22286%22%20r%3D%22210%22%20fill%3D%22url(%23glow)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22286%22%20r%3D%22118%22%20fill%3D%22%23bfe9dd%22%20opacity%3D%220.16%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22286%22%20r%3D%22118%22%20fill%3D%22none%22%20stroke%3D%22%238fd6c4%22%20stroke-opacity%3D%220.35%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M0%20724%20L118%20648%20L224%20704%20L334%20604%20L452%20694%20L562%20626%20L640%20684%20L640%20960%20L0%20960%20Z%22%20fill%3D%22%230a0f1c%22%20opacity%3D%220.9%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M0%20796%20L142%20726%20L262%20776%20L382%20696%20L502%20764%20L640%20704%20L640%20960%20L0%20960%20Z%22%20fill%3D%22%23060912%22%2F%3E%0A%20%20%3Crect%20x%3D%2230%22%20y%3D%2230%22%20width%3D%22580%22%20height%3D%22900%22%20rx%3D%228%22%20fill%3D%22none%22%20stroke%3D%22%238fd6c4%22%20stroke-opacity%3D%220.5%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3Crect%20x%3D%2242%22%20y%3D%2242%22%20width%3D%22556%22%20height%3D%22876%22%20rx%3D%226%22%20fill%3D%22none%22%20stroke%3D%22%238fd6c4%22%20stroke-opacity%3D%220.16%22%20stroke-width%3D%221%22%2F%3E%0A%20%20%3Ctext%20x%3D%22320%22%20y%3D%22452%22%20text-anchor%3D%22middle%22%20fill%3D%22%238fd6c4%22%20font-size%3D%2228%22%20letter-spacing%3D%225%22%20font-family%3D%22'IBM%20Plex%20Sans%20Thai'%2C'Sarabun'%2Csans-serif%22%3E%E0%B8%84%E0%B8%B1%E0%B8%A1%E0%B8%A0%E0%B8%B5%E0%B8%A3%E0%B9%8C%E0%B8%A7%E0%B8%B4%E0%B8%96%E0%B8%B5%E0%B9%80%E0%B8%8B%E0%B8%B5%E0%B8%A2%E0%B8%99%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22320%22%20y%3D%22546%22%20text-anchor%3D%22middle%22%20fill%3D%22%23f6ecd2%22%20font-size%3D%2256%22%20font-weight%3D%22600%22%20font-family%3D%22'Noto%20Serif%20Thai'%2C'Sarabun'%2Cserif%22%3E%E0%B8%84%E0%B8%A5%E0%B8%B1%E0%B8%87%E0%B8%82%E0%B9%89%E0%B8%AD%E0%B8%A1%E0%B8%B9%E0%B8%A5%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%AD%E0%B8%9A%3C%2Ftext%3E%0A%20%20%3Cline%20x1%3D%22212%22%20y1%3D%22610%22%20x2%3D%22428%22%20y2%3D%22610%22%20stroke%3D%22%238fd6c4%22%20stroke-opacity%3D%220.45%22%20stroke-width%3D%221.5%22%2F%3E%0A%20%20%3Ctext%20x%3D%22320%22%20y%3D%22654%22%20text-anchor%3D%22middle%22%20fill%3D%22%239fb0cf%22%20font-size%3D%2218%22%20letter-spacing%3D%224%22%20font-family%3D%22'IBM%20Plex%20Sans%20Thai'%2C'Sarabun'%2Csans-serif%22%3EWORLD%20BIBLE%20%C2%B7%20NOTION%20EXPORT%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "coverThumb": "data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20640%20960%22%20width%3D%22640%22%20height%3D%22960%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%220%22%20y2%3D%221%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230b1020%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220.55%22%20stop-color%3D%22%23141c33%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23080b14%22%2F%3E%0A%20%20%20%20%3C%2FlinearGradient%3E%0A%20%20%20%20%3CradialGradient%20id%3D%22glow%22%20cx%3D%220.5%22%20cy%3D%220.5%22%20r%3D%220.5%22%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%220%22%20stop-color%3D%22%23bfe9dd%22%20stop-opacity%3D%220.55%22%2F%3E%0A%20%20%20%20%20%20%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23bfe9dd%22%20stop-opacity%3D%220%22%2F%3E%0A%20%20%20%20%3C%2FradialGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20width%3D%22640%22%20height%3D%22960%22%20fill%3D%22url(%23bg)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22286%22%20r%3D%22210%22%20fill%3D%22url(%23glow)%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22286%22%20r%3D%22118%22%20fill%3D%22%23bfe9dd%22%20opacity%3D%220.16%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22320%22%20cy%3D%22286%22%20r%3D%22118%22%20fill%3D%22none%22%20stroke%3D%22%238fd6c4%22%20stroke-opacity%3D%220.35%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M0%20724%20L118%20648%20L224%20704%20L334%20604%20L452%20694%20L562%20626%20L640%20684%20L640%20960%20L0%20960%20Z%22%20fill%3D%22%230a0f1c%22%20opacity%3D%220.9%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M0%20796%20L142%20726%20L262%20776%20L382%20696%20L502%20764%20L640%20704%20L640%20960%20L0%20960%20Z%22%20fill%3D%22%23060912%22%2F%3E%0A%20%20%3Crect%20x%3D%2230%22%20y%3D%2230%22%20width%3D%22580%22%20height%3D%22900%22%20rx%3D%228%22%20fill%3D%22none%22%20stroke%3D%22%238fd6c4%22%20stroke-opacity%3D%220.5%22%20stroke-width%3D%222%22%2F%3E%0A%20%20%3Crect%20x%3D%2242%22%20y%3D%2242%22%20width%3D%22556%22%20height%3D%22876%22%20rx%3D%226%22%20fill%3D%22none%22%20stroke%3D%22%238fd6c4%22%20stroke-opacity%3D%220.16%22%20stroke-width%3D%221%22%2F%3E%0A%20%20%3Ctext%20x%3D%22320%22%20y%3D%22452%22%20text-anchor%3D%22middle%22%20fill%3D%22%238fd6c4%22%20font-size%3D%2228%22%20letter-spacing%3D%225%22%20font-family%3D%22'IBM%20Plex%20Sans%20Thai'%2C'Sarabun'%2Csans-serif%22%3E%E0%B8%84%E0%B8%B1%E0%B8%A1%E0%B8%A0%E0%B8%B5%E0%B8%A3%E0%B9%8C%E0%B8%A7%E0%B8%B4%E0%B8%96%E0%B8%B5%E0%B9%80%E0%B8%8B%E0%B8%B5%E0%B8%A2%E0%B8%99%3C%2Ftext%3E%0A%20%20%3Ctext%20x%3D%22320%22%20y%3D%22546%22%20text-anchor%3D%22middle%22%20fill%3D%22%23f6ecd2%22%20font-size%3D%2256%22%20font-weight%3D%22600%22%20font-family%3D%22'Noto%20Serif%20Thai'%2C'Sarabun'%2Cserif%22%3E%E0%B8%84%E0%B8%A5%E0%B8%B1%E0%B8%87%E0%B8%82%E0%B9%89%E0%B8%AD%E0%B8%A1%E0%B8%B9%E0%B8%A5%E0%B8%9B%E0%B8%A3%E0%B8%B0%E0%B8%81%E0%B8%AD%E0%B8%9A%3C%2Ftext%3E%0A%20%20%3Cline%20x1%3D%22212%22%20y1%3D%22610%22%20x2%3D%22428%22%20y2%3D%22610%22%20stroke%3D%22%238fd6c4%22%20stroke-opacity%3D%220.45%22%20stroke-width%3D%221.5%22%2F%3E%0A%20%20%3Ctext%20x%3D%22320%22%20y%3D%22654%22%20text-anchor%3D%22middle%22%20fill%3D%22%239fb0cf%22%20font-size%3D%2218%22%20letter-spacing%3D%224%22%20font-family%3D%22'IBM%20Plex%20Sans%20Thai'%2C'Sarabun'%2Csans-serif%22%3EWORLD%20BIBLE%20%C2%B7%20NOTION%20EXPORT%3C%2Ftext%3E%0A%3C%2Fsvg%3E",
+      "status": "completed",
+      "visibility": "public",
+      "chapterCount": 32,
+      "publishedCount": 32,
+      "wordCount": 13012,
+      "viewCount": 0,
+      "likeCount": 0,
+      "commentCount": 0,
+      "createdAt": 1796176800000,
+      "updatedAt": 1796176800000,
+      "publishedAt": 1796176800000,
+      "featured": false,
+      "chapters": [
+        {
+          "id": "chp_seed_world_01",
+          "title": "ข้อมูล หลัวหมิง",
+          "order": 1,
+          "status": "published",
+          "wordCount": 967,
+          "charCount": 4305,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_02",
+          "title": "ข้อมูลระดับพลังผู้บำเพ็ญ",
+          "order": 2,
+          "status": "published",
+          "wordCount": 384,
+          "charCount": 1760,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_03",
+          "title": "ช่วงอายุที่กำหนดไว้คร่าวๆ (อายุและตบะ)",
+          "order": 3,
+          "status": "published",
+          "wordCount": 257,
+          "charCount": 1130,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_04",
+          "title": "ข้อมูล หมู่บ้านชิงซาน",
+          "order": 4,
+          "status": "published",
+          "wordCount": 169,
+          "charCount": 744,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_05",
+          "title": "ข้อมูล สำนักในแค้นตงอวี่",
+          "order": 5,
+          "status": "published",
+          "wordCount": 160,
+          "charCount": 666,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_06",
+          "title": "สำนัก ไท่ชิง",
+          "order": 6,
+          "status": "published",
+          "wordCount": 982,
+          "charCount": 4455,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_07",
+          "title": "สำนักชิงอวิ๋น",
+          "order": 7,
+          "status": "published",
+          "wordCount": 120,
+          "charCount": 520,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_08",
+          "title": "สำนักจิ่วฮวา",
+          "order": 8,
+          "status": "published",
+          "wordCount": 550,
+          "charCount": 2668,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_09",
+          "title": "สำนักชิวสุ่ย",
+          "order": 9,
+          "status": "published",
+          "wordCount": 503,
+          "charCount": 2127,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_10",
+          "title": "สำนัก เสวียนซือ",
+          "order": 10,
+          "status": "published",
+          "wordCount": 481,
+          "charCount": 2040,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_11",
+          "title": "รายชื่อตัวละครที่เคยเอ่ยถึงในตอนนี้",
+          "order": 11,
+          "status": "published",
+          "wordCount": 636,
+          "charCount": 2785,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_12",
+          "title": "ข้อมูลตระกูลหลัวในอนาคต",
+          "order": 12,
+          "status": "published",
+          "wordCount": 2918,
+          "charCount": 13168,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_13",
+          "title": "ข้อมูล สัตว์อสูร",
+          "order": 13,
+          "status": "published",
+          "wordCount": 317,
+          "charCount": 1456,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_14",
+          "title": "แผนที่โลกในเรื่องนี้ช่วงต้นเรื่อง",
+          "order": 14,
+          "status": "published",
+          "wordCount": 1476,
+          "charCount": 6853,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_15",
+          "title": "แคว้นที่อาจจะขยายในอนาคต",
+          "order": 15,
+          "status": "published",
+          "wordCount": 737,
+          "charCount": 3078,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_16",
+          "title": "ใช้ในการเขียน ตอนต่อๆไป",
+          "order": 16,
+          "status": "published",
+          "wordCount": 144,
+          "charCount": 718,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_17",
+          "title": "คีย์ ถามคำถามเพื่อวางโครงในเนื้อเรื่อง",
+          "order": 17,
+          "status": "published",
+          "wordCount": 43,
+          "charCount": 169,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_18",
+          "title": "เคล็ดวิชากระบี่สังหารเทพ",
+          "order": 18,
+          "status": "published",
+          "wordCount": 462,
+          "charCount": 2199,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_19",
+          "title": "เคล็ดวิชาคัมภีร์กระบี่หลอมทองชาด",
+          "order": 19,
+          "status": "published",
+          "wordCount": 373,
+          "charCount": 1685,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_20",
+          "title": "เคล็ดวิชาท่องนภาซ่อนลักษณ์",
+          "order": 20,
+          "status": "published",
+          "wordCount": 494,
+          "charCount": 2036,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_21",
+          "title": "กลไกหุ่นเชิด",
+          "order": 21,
+          "status": "published",
+          "wordCount": 169,
+          "charCount": 803,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_22",
+          "title": "รวมค่ายกล",
+          "order": 22,
+          "status": "published",
+          "wordCount": 120,
+          "charCount": 463,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_23",
+          "title": "กระบี่เสินหั่วเจี้ยน",
+          "order": 23,
+          "status": "published",
+          "wordCount": 290,
+          "charCount": 1199,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_24",
+          "title": "ร่มดารากลืนนภา",
+          "order": 24,
+          "status": "published",
+          "wordCount": 58,
+          "charCount": 258,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_25",
+          "title": "วิชาซ่อนกลิ่นอายเหมันต์",
+          "order": 25,
+          "status": "published",
+          "wordCount": 55,
+          "charCount": 220,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_26",
+          "title": "มดทมิฬเพลิงทองคำเหลว",
+          "order": 26,
+          "status": "published",
+          "wordCount": 31,
+          "charCount": 139,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_27",
+          "title": "กระบี่ธาตุทอง ของวิเศษระดับ สร้างรากฐาน",
+          "order": 27,
+          "status": "published",
+          "wordCount": 24,
+          "charCount": 85,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_28",
+          "title": "ของที่ผู้อาวุโสเว่ยให้",
+          "order": 28,
+          "status": "published",
+          "wordCount": 10,
+          "charCount": 68,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_29",
+          "title": "หินวิญญาณ",
+          "order": 29,
+          "status": "published",
+          "wordCount": 6,
+          "charCount": 29,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_30",
+          "title": "โอสถฟื้นฟู และ ยารักษาแผล",
+          "order": 30,
+          "status": "published",
+          "wordCount": 10,
+          "charCount": 38,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_31",
+          "title": "รูปของหลัวหมิง ในแต่ละช่วง",
+          "order": 31,
+          "status": "published",
+          "wordCount": 50,
+          "charCount": 202,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        },
+        {
+          "id": "chp_seed_world_32",
+          "title": "กระจกเมฆาพิทักษ์ (พังไปแล้วในตอนที่สู้กับมารระดับแ",
+          "order": 32,
+          "status": "published",
+          "wordCount": 16,
+          "charCount": 63,
+          "createdAt": 1796176800000,
+          "updatedAt": 1796176800000
+        }
+      ]
+    }
+  ]
+}

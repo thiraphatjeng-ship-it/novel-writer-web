@@ -2,8 +2,9 @@
  * backup-service.js — Export / Import ข้อมูลทั้งหมดเป็นไฟล์ JSON
  */
 
-import { repository } from "../store/repository.js";
 import { settings } from "./settings-service.js";
+import { novelService } from "./novel-service.js";
+import { auth } from "../auth/auth-service.js";
 import { SCHEMA_VERSION } from "../store/schema.js";
 import { StorageError } from "../store/storage-adapter.js";
 
@@ -26,7 +27,10 @@ export function downloadJson(filename, data) {
 }
 
 export async function exportBackup() {
-  const payload = await repository.exportPayload();
+  if (!auth.user) {
+    throw new StorageError("กรุณาเข้าสู่ระบบก่อนสำรองข้อมูลของคุณ", { code: "AUTH_REQUIRED" });
+  }
+  const payload = await novelService.exportOwn(auth.user.uid);
   payload.settings = settings.exportValues();
   const stamp = new Date().toISOString().slice(0, 10);
   downloadJson(`novelist-backup-${stamp}.json`, payload);
@@ -61,7 +65,7 @@ export async function readBackupFile(file) {
 }
 
 export async function importBackup(payload, mode = "replace") {
-  const result = await repository.importPayload(payload, { mode });
+  const result = await novelService.importNovels(payload, { mode });
   if (payload.settings && typeof payload.settings === "object") {
     await settings.importValues(payload.settings);
   }

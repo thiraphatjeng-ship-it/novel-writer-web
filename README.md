@@ -1,164 +1,275 @@
-# Novelist · เว็บบันทึกและแต่งนิยายออนไลน์
+# Novelist · อ่านและเขียนนิยายออนไลน์
 
-เว็บแอปสำหรับเขียน จัดการ และอ่านนิยายที่ทำงานได้ทันทีในเบราว์เซอร์ **ไม่ต้องมีเซิร์ฟเวอร์หรือฐานข้อมูล**
-ข้อมูลทั้งหมดถูกจัดเก็บไว้ใน `localStorage` ของผู้ใช้ พร้อมระบบสำรองข้อมูลเป็นไฟล์ JSON
+แพลตฟอร์มอ่าน/เขียนนิยายที่ทำงานบนเบราว์เซอร์ 100%
+รองรับทั้ง **โหมด Demo (LocalStorage)** ที่เปิดใช้ได้ทันที
+และ **โหมด Firebase** (Authentication + Firestore) สำหรับใช้งานออนไลน์จริง
 
-- HTML5 + CSS3 + Vanilla JavaScript (ES Modules) — ไม่มี dependency, ไม่มีขั้นตอน build
-- Responsive รองรับมือถือ แท็บเล็ต และเดสก์ท็อป
-- 3 ธีม: สว่าง / ถนอมสายตา / มืด
+> Vanilla JavaScript ES Modules · ไม่มี build step · Hash Routing · 3 ธีม
 
 ---
 
-## วิธีเปิดใช้งานในเครื่อง
+## ฟีเจอร์หลัก
 
-เบราว์เซอร์บล็อก ES Modules เมื่อเปิดผ่าน `file://` จึงต้องเปิดผ่าน local server (ง่ายและใช้เวลาไม่ถึงนาที)
+### สำหรับนักอ่าน
 
-### วิธีที่ 1 — VS Code Live Server (แนะนำ)
-1. เปิดโฟลเดอร์ `C:\TestOpenCode` ใน VS Code
-2. ติดตั้งส่วนขยาย **Live Server**
-3. คลิกขวาที่ `index.html` → **Open with Live Server**
+- **หน้าหลัก (Discover)** — แบนเนอร์แนะนำ, อัปเดตล่าสุด, หมวดหมู่ยอดนิยม, ค้นหา/ตัวกรอง
+- **หน้ารายละเอียดนิยาย** — ปก, เรื่องย่อ, แท็ก, สถิติ, สารบัญ, คอมเมนต์ท้ายเรื่อง
+- **โหมดอ่าน** — ตอนก่อนหน้า/ถัดไป, สารบัญด่วน, 3 ธีม, ปรับขนาดฟอนต์,
+  จำตำแหน่งอ่านล่าสุด, ความคืบหน้าการอ่าน, คอมเมนต์ท้ายตอน
+- **ถูกใจ / ติดตาม** — เก็บรายการโปรดและกลับไปอ่านต่อได้ง่าย
+- **Guest อ่านได้ทุกตอน** และปรับค่าหน้าอ่านได้ โดยไม่ต้องสมัคร
 
-### วิธีที่ 2 — npx serve
+### สำหรับนักเขียน
+
+- **สตูดิโอ 2 แท็บ** — นิยายของฉัน และรายการติดตาม/คั่นหน้า
+- **สร้าง/แก้ไขนิยาย** — ปก (บีบอัดอัตโนมัติ), หมวด, สถานะ, แท็ก, การมองเห็น
+- **จัดการตอน** — เพิ่ม/แก้ไข/ลบ/เปลี่ยนชื่อ/สลับเผยแพร่/ลากจัดลำดับ
+- **หน้าเขียน** — ตัวนับคำ, Auto-save, Ctrl/Cmd+S, โหมดโฟกัส, ปรับฟอนต์/ธีม
+- **เผยแพร่สาธารณะ** — เรื่องของคุณขึ้นหน้าหลักและค้นหาได้ทันที
+- **สำรอง/นำเข้า JSON** และ **โหลดนิยายตั้งต้น** จากชุดข้อมูลตัวอย่าง
+
+### ระบบสมาชิก
+
+- สมัคร/เข้าสู่ระบบด้วยอีเมล + รหัสผ่าน
+- โปรไฟล์นามปากกาและคำแนะนำตัว
+- สิทธิ์จัดการเฉพาะเจ้าของนิยาย (ตรวจทั้ง UI และ Firestore Rules)
+- Guest ถูกบล็อกการสร้าง/แก้ไข/คอมเมนต์ และจะถูกชวนให้เข้าสู่ระบบ
+
+---
+
+## โหมดการทำงาน
+
+| | Demo | Firebase |
+|---|---|---|
+| ข้อมูล | LocalStorage | Firestore |
+| บัญชี | จำลองในเบราว์เซอร์ (SHA-256 + salt) | Firebase Auth |
+| ใช้ได้ทันที | ✅ | ต้องตั้งค่า |
+| ใช้ข้ามอุปกรณ์ | ❌ | ✅ |
+| เหมาะกับ | ทดลอง/ใช้งานส่วนตัว | ใช้งานจริง |
+
+ระบบเลือกโหมดอัตโนมัติจาก `js/config/firebase-config.js`
+ถ้าไม่ได้กรอก config จะไม่โหลด Firebase SDK เลย
+
+---
+
+## เริ่มใช้งาน (โหมด Demo)
+
+ต้องรันผ่าน HTTP server (ไม่ใช่ `file://`)
+
 ```bash
-cd C:\TestOpenCode
+# วิธีที่ 1
 npx serve .
-```
-แล้วเปิดลิงก์ที่โปรแกรมแสดง (เช่น `http://localhost:3000`)
 
-### วิธีที่ 3 — Python
+# วิธีที่ 2
+python -m http.server 8000
+
+# หรือใช้ VS Code Live Server
+```
+
+เปิด `http://localhost:3000` (หรือพอร์ตที่ server แสดง)
+
+1. หน้าหลักจะแสดงนิยายตัวอย่างทันที
+2. กด **สมัครสมาชิก** มุมขวาบนเพื่อสร้างบัญชี Demo
+3. เข้า **สตูดิโอ** เพื่อสร้างนิยายหรือโหลดนิยายตั้งต้น
+4. กด **เผยแพร่สาธารณะ** เพื่อให้นิยายขึ้นหน้าหลัก
+
+> ข้อมูล Demo อยู่เฉพาะเบราว์เซอร์นี้ — ควรสำรองข้อมูลเป็น JSON เป็นระยะ
+
+---
+
+## ตั้งค่า Firebase
+
+อ่านคู่มือทีละขั้นแบบละเอียดที่
+**[`docs/firebase-setup.md`](docs/firebase-setup.md)**
+
+สรุปสั้น ๆ
+
+1. สร้างโปรเจกต์ Firebase → เพิ่ม Web App → คัดลอก config
+2. วาง config ใน `js/config/firebase-config.js`
+3. เปิด **Authentication → Email/Password**
+4. สร้าง **Firestore Database**
+5. Publish [`firestore.rules`](firestore.rules)
+6. สร้าง index จาก [`firestore.indexes.json`](firestore.indexes.json)
+7. เพิ่ม Authorized domains (เช่น `localhost`, `<user>.github.io`)
+8. รีเฟรชเว็บ → footer ต้องขึ้น “โหมด Firebase”
+
+---
+
+## เส้นทาง (Routes)
+
+| Hash | หน้า |
+|---|---|
+| `#/` | หน้าหลัก / Discover |
+| `#/novel/:novelId` | รายละเอียดนิยาย + สารบัญ + คอมเมนต์ท้ายเรื่อง |
+| `#/novel/:novelId/chapters` | จัดการตอน (เจ้าของเท่านั้น) |
+| `#/novel/:novelId/write/:chapterId` | หน้าเขียน (เจ้าของเท่านั้น) |
+| `#/read/:novelId` | อ่านตอนล่าสุด/ตอนแรก |
+| `#/read/:novelId/:chapterId` | อ่านตอนที่ระบุ |
+| `#/studio` | สตูดิโอ (นิยายของฉัน / ติดตาม) |
+| `#/studio?tab=bookmarks` | แท็บติดตามโดยตรง |
+| `#/account` | บัญชีของฉัน |
+
+---
+
+## โครงสร้างโปรเจกต์
+
+```
+.
+├─ index.html
+├─ css/
+│  ├─ tokens.css          # design tokens + 3 ธีม
+│  ├─ base.css            # reset / utilities
+│  ├─ layout.css          # header / grid / footer
+│  ├─ components.css      # ปุ่ม การ์ด modal ฯลฯ
+│  └─ platform.css        # UI ของแพลตฟอร์ม v2
+├─ js/
+│  ├─ app.js              # boot flow + router + header
+│  ├─ router.js           # hash router + leave guard
+│  ├─ auth/
+│  │  ├─ auth-service.js
+│  │  ├─ local-auth-adapter.js
+│  │  └─ firebase-auth-adapter.js
+│  ├─ config/
+│  │  └─ firebase-config.js
+│  ├─ firebase/
+│  │  └─ firebase-client.js
+│  ├─ data/
+│  │  ├─ sample-source.js
+│  │  ├─ local-comment-store.js
+│  │  ├─ local-engagement-store.js
+│  │  └─ firestore/
+│  │     ├─ novel-store.js
+│  │     ├─ comment-store.js
+│  │     └─ engagement-store.js
+│  ├─ services/
+│  │  ├─ novel-service.js
+│  │  ├─ engagement-service.js
+│  │  ├─ backup-service.js
+│  │  ├─ seed-service.js
+│  │  ├─ settings-service.js
+│  │  └─ autosave-service.js
+│  ├─ store/
+│  │  ├─ schema.js
+│  │  ├─ repository.js
+│  │  ├─ local-storage-adapter.js
+│  │  └─ storage-adapter.js
+│  ├─ components/
+│  │  ├─ novel-card.js
+│  │  ├─ comments.js
+│  │  ├─ auth-modal.js
+│  │  ├─ account-menu.js
+│  │  ├─ modal.js
+│  │  ├─ toast.js
+│  │  └─ cover-picker.js
+│  ├─ views/
+│  │  ├─ home-view.js
+│  │  ├─ novel-detail-view.js
+│  │  ├─ studio-view.js
+│  │  ├─ account-view.js
+│  │  ├─ novel-form.js
+│  │  ├─ chapters-view.js
+│  │  ├─ writer-view.js
+│  │  └─ reader-view.js
+│  └─ utils/
+├─ data/
+│  ├─ novels.json              # แคตตาล็อกสาธารณะ
+│  ├─ novel-content/*.json     # เนื้อหาแยกเรื่อง
+│  └─ novelist-seed.json       # ชุดข้อมูลสำหรับนำเข้า Studio
+├─ scripts/
+│  ├─ build-seed.mjs
+│  └─ build-public-catalog.mjs
+├─ docs/
+│  ├─ firebase-setup.md
+│  ├─ data-model.md
+│  └─ testing-checklist.md
+├─ firestore.rules
+└─ firestore.indexes.json
+```
+
+---
+
+## แหล่งข้อมูลของนิยาย
+
+ทุก view เรียกผ่าน `js/services/novel-service.js` ซึ่งเลือก backend ตาม `novel.source`
+
+| source | ที่เก็บ | อ่าน | เขียน |
+|---|---|---|---|
+| `sample` | `data/novels.json` + `data/novel-content/` | ทุกคน | ไม่ได้ |
+| `local` | LocalStorage | เจ้าของ + ผู้ที่เปิดลิงก์ (เฉพาะที่เผยแพร่) | เจ้าของ |
+| `cloud` | Firestore | ตาม Rules | เจ้าของ |
+
+ Engagement (ถูกใจ/ติดตาม/คอมเมนต์/ยอดอ่าน) ใช้ `engagement-service.js`
+โดยนิยาย `cloud` ไป Firestore และ `sample`/`local` ใช้ LocalStorage
+
+---
+
+## ข้อมูลตัวอย่าง
+
+`data/novels.json` ถูกสร้างจาก `data/novelist-seed.json`
+
 ```bash
-cd C:\TestOpenCode
-python -m http.server 8080
-```
-เปิด `http://localhost:8080`
+# 1) (ถ้าต้นฉบับ Notion เปลี่ยน) สร้าง seed ใหม่
+node scripts/build-seed.mjs
 
-> ระหว่างพัฒนา แนะนำให้เปิด DevTools (F12) ไว้เพื่อดู error ใน Console
-
----
-
-## วิธีนำขึ้นเว็บโฮสติ้ง
-
-อัปโหลด **ทั้งโฟลเดอร์** (index.html, css/, js/, assets/) ขึ้นโฮสติ้งได้เลย ไม่ต้องตั้งค่าเพิ่ม
-
-| บริการ | วิธี |
-| --- | --- |
-| Netlify | ลากโฟลเดอร์ไปวางที่ app.netlify.com/drop |
-| GitHub Pages | อัปโหลดเข้า repository → Settings → Pages → เลือก branch |
-| Vercel | `vercel` หรือ Import Project จาก repository |
-| cPanel / FTP | อัปโหลดเข้า `public_html` ผ่าน File Manager หรือ FileZilla |
-
-ใช้ **hash routing** (`#/...`) จึงไม่ต้องตั้งค่า rewrite rule ใด ๆ
-
----
-
-## ฟีเจอร์
-
-### 1. ชั้นหนังสือ (Dashboard)
-- แสดงการ์ดนิยายพร้อมรูปปก สถานะ หมวดหมู่ จำนวนตอน จำนวนคำ และเวลาที่แก้ไขล่าสุด
-- สร้าง / แก้ไข / ลบนิยาย (ยืนยันก่อนลบ)
-- ค้นหาแบบทันทีและกรองตามหมวดหมู่ พร้อมเรียงลำดับได้ 5 แบบ
-- สถิติรวม: จำนวนเรื่อง จำนวนตอน จำนวนคำ และพื้นที่จัดเก็บที่ใช้
-
-### 2. จัดการตอน (Chapter Manager)
-- เพิ่ม / เปลี่ยนชื่อ / ลบตอน
-- **เรียงลำดับด้วยการลากวาง** หรือใช้ปุ่มลูกศรขึ้น–ลง (รองรับมือถือและคีย์บอร์ด)
-- สลับสถานะ **แบบร่าง / เผยแพร่แล้ว** ได้ในคลิกเดียว
-
-### 3. หน้าเขียน (Writer Editor)
-- พื้นที่เขียนสบายตา ปรับขนาดตัวอักษร 14–30px และระยะบรรทัด
-- ตัวนับคำ ตัวอักษร และเวลาอ่าน โดยใช้ `Intl.Segmenter` เพื่อนับคำภาษาไทยอย่างถูกต้อง
-- **บันทึกอัตโนมัติ** (หน่วง 0.7 วินาที) + บันทึกเมื่อออกจากหน้า + `Ctrl/Cmd + S`
-- สลับธีมหน้ากระดาษได้ระหว่างเขียน และมีโหมดโฟกัส (ซ่อนเมนู)
-
-### 4. โหมดอ่าน (Reader Mode)
-- จำลองหน้าอ่านจริง แสดงเฉพาะตอนที่เผยแพร่แล้ว (มีสวิตช์ดูตอนร่าง)
-- ปุ่มตอนก่อนหน้า/ถัดไป, สารบัญแบบเลื่อนออกด้านข้าง, แถบความคืบหน้าการอ่าน
-- จำตอนที่อ่านล่าสุดไว้ให้อัตโนมัติ และใช้ปุ่มลูกศรซ้าย–ขวาเปลี่ยนตอนได้
-
-### 5. สำรองข้อมูล
-- **สำรองข้อมูล** → ดาวน์โหลด `novelist-backup-YYYY-MM-DD.json` (รวมรูปปกและเนื้อหาทุกตอน)
-- **นำเข้าข้อมูล** → เลือกโหมด *รวมเข้ากับข้อมูลเดิม* หรือ *แทนที่ทั้งหมด*
-
-### 6. นิยายตั้งต้น (Seed)
-- ปุ่ม **“โหลดนิยายตั้งต้น”** บนหน้าชั้นหนังสือ (และในหน้าว่าง) จะดาวน์โหลด `data/novelist-seed.json`
-  แล้วให้เลือก *รวมเข้ากับข้อมูลเดิม* หรือ *แทนที่ทั้งหมด*
-- ชุดข้อมูลนี้แปลงมาจาก Markdown ที่ export จาก Notion ด้วยสคริปต์ `scripts/build-seed.mjs`
-- รายละเอียดเพิ่มเติมอยู่ใน [`data/README.md`](data/README.md)
-
----
-
-## โครงสร้างไฟล์
-
-```
-TestOpenCode/
-├── index.html
-├── README.md
-├── data/
-│   ├── novelist-seed.json  นิยายตั้งต้น (สร้างอัตโนมัติ)
-│   └── README.md
-├── scripts/
-│   └── build-seed.mjs      แปลง Markdown จาก Notion → JSON
-├── css/
-│   ├── tokens.css        ตัวแปรสี ระยะห่าง และ 3 ธีม
-│   ├── base.css          Reset และ typography
-│   ├── layout.css        Header, container, grid, footer
-│   └── components.css    การ์ด, ปุ่ม, modal, toast, editor, reader
-├── js/
-│   ├── app.js            จุดเริ่มต้นของแอป
-│   ├── router.js         Hash router + guard ก่อนออกจากหน้า
-│   ├── store/
-│   │   ├── storage-adapter.js        interface ของชั้นจัดเก็บ
-│   │   ├── local-storage-adapter.js  adapter ที่ใช้ localStorage
-│   │   ├── schema.js                 โครงข้อมูล + migration
-│   │   └── repository.js             CRUD ทั้งหมด
-│   ├── services/
-│   │   ├── settings-service.js       ธีม ขนาดฟอนต์ ตำแหน่งอ่านล่าสุด
-│   │   ├── autosave-service.js       บันทึกอัตโนมัติ
-│   │   ├── backup-service.js         export / import JSON
-│   │   └── seed-service.js           โหลดนิยายตั้งต้นจาก data/
-│   ├── views/            dashboard, chapters, writer, reader
-│   ├── components/       modal, toast, cover-picker
-│   └── utils/            dom, id, debounce, text-stats, image
-└── assets/
-    └── placeholder-cover.svg
+# 2) สร้างแคตตาล็อก + เนื้อหาแยกเรื่อง
+node scripts/build-public-catalog.mjs
 ```
 
-### โครงสร้างข้อมูลใน localStorage
+ผลลัพธ์
 
-| คีย์ | เนื้อหา |
-| --- | --- |
-| `novelapp:meta` | เวอร์ชัน schema |
-| `novelapp:settings` | ค่าตั้งค่าผู้ใช้ |
-| `novelapp:novels` | รายการนิยาย (ไม่รวมเนื้อหา) |
-| `novelapp:chapters:<novelId>` | สารบัญตอนของเรื่องนั้น |
-| `novelapp:content:<chapterId>` | เนื้อหาของแต่ละตอน |
+- `data/novels.json` — เรื่อง + สารบัญ (โหลดตอนเปิดหน้าหลัก)
+- `data/novel-content/<novelId>.json` — เนื้อหา (โหลดเมื่อเปิดอ่าน)
 
-แยกเนื้อหาออกจากสารบัญ ทำให้การบันทึกอัตโนมัติเขียนเฉพาะตอนที่กำลังแก้ (เร็วและปลอดภัยกว่า)
+นิยายตัวอย่างใช้ผู้แต่ง `Novelist Official` และขึ้นหน้าหลักเสมอ
 
 ---
 
-## การอัปเกรดไปใช้ฐานข้อมูลออนไลน์ในอนาคต
+## ความปลอดภัย
 
-ทุกหน้าจอเรียกข้อมูลผ่าน `repository` เท่านั้น ซึ่งทำงานบน `StorageAdapter`
-หากต้องการใช้ Firebase / Supabase / API ของคุณเอง:
-
-1. สร้างคลาสใหม่ที่สืบทอด `StorageAdapter` (เช่น `FirebaseAdapter`)
-2. implement method: `get`, `set`, `remove`, `keys`, `clear`, `usage`
-3. เปลี่ยนบรรทัดสุดท้ายของ `js/store/repository.js`
-
-```js
-export const repository = new Repository(new LocalStorageAdapter());
-// เปลี่ยนเป็น
-export const repository = new Repository(new FirebaseAdapter(config));
-```
-
-ไม่ต้องแก้ไขไฟล์ views หรือ services ใด ๆ
+- **Demo:** รหัสผ่านถูก hash ด้วย SHA-256 + salt ใน localStorage
+  ใช้เพื่อสาธิตเท่านั้น ไม่ใช่ระดับ production
+- **Firebase:** ใช้ Firebase Auth + Firestore Security Rules
+  - Public novel อ่านได้โดยไม่ต้องล็อกอิน
+  - Private novel เห็นเฉพาะเจ้าของ
+  - เขียนตอน/เนื้อหาได้เฉพาะเจ้าของ
+  - คอมเมนต์/ถูกใจต้องล็อกอิน และลบได้ตามสิทธิ์
+  - ตัวนับเปลี่ยนได้ทีละ ±1
+- ห้ามใส่ Service Account Key / Admin SDK Key ฝั่ง client
 
 ---
 
-## ข้อควรรู้
+## เอกสารเพิ่มเติม
 
-- **LocalStorage จำกัดราว 5MB ต่อโดเมน** — รูปปกถูกย่อและบีบอัดอัตโนมัติ (สูงสุด ~380KB/รูป) หากเต็ม ระบบจะแจ้งเตือนให้สำรองข้อมูลและลบเรื่องที่ไม่ใช้
-- ข้อมูลผูกกับ **เบราว์เซอร์และโดเมน** ที่ใช้งาน — เปลี่ยนเครื่องหรือล้างข้อมูลเบราว์เซอร์แล้วข้อมูลจะหาย ควรสำรองเป็น JSON เป็นประจำ
-- โหมดไม่ระบุตัวตน (Private Browsing) อาจไม่สามารถบันทึกข้อมูลได้
-- ฟอนต์โหลดจาก Google Fonts หากออฟไลน์จะใช้ฟอนต์สำรองของระบบแทน
+- [คู่มือตั้งค่า Firebase](docs/firebase-setup.md)
+- [โครงสร้างข้อมูล v2](docs/data-model.md)
+- [เช็กลิสต์ทดสอบ](docs/testing-checklist.md)
+
+---
+
+## ข้อจำกัดในเวอร์ชันนี้
+
+- ใช้ Email/Password เท่านั้น (ยังไม่มี Google Login)
+- ยังไม่มี Firebase Storage (รูปปกเก็บเป็น Data URL ในเอกสาร)
+- ยอดเข้าชมบน Firestore นับเฉพาะสมาชิก (Guest view รอ Cloud Function)
+- ค้นหาฝั่ง client จากนิยายสาธารณะล่าสุด (Firestore ไม่มี full-text search)
+- ยังไม่มี real-time notification, moderation, payment, ranking algorithm
+- ยังไม่มีหน้า author สาธารณะแบบเต็ม
+
+## แผนพัฒนาต่อ
+
+- Cloud Functions สำหรับ guest view, นับยอดแบบ transaction และ moderation
+- Firebase Storage + รูปปกหลายขนาด
+- ระบบแจ้งเตือนตอนใหม่และ real-time comments
+- ค้นหาเต็มรูปแบบ (Algolia/Meilisearch)
+- หน้าโปรไฟล์นักเขียนสาธารณะและระบบติดตามนักเขียน
+
+---
+
+## เทคโนโลยี
+
+- Vanilla JavaScript (ES Modules) — ไม่มี framework, ไม่มี build step
+- localStorage สำหรับโหมด Demo
+- Firebase JS SDK v11 (dynamic import จาก CDN เฉพาะเมื่อมี config)
+- CSS Variables + 3 ธีม
+- Hash Router + Leave Guard
+- GitHub Pages / Firebase Hosting พร้อมใช้
