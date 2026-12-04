@@ -265,7 +265,12 @@ function mapAuthError(error) {
     "auth/invalid-credential": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
     "auth/too-many-requests": "พยายามเข้าสู่ระบบหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่",
     "auth/network-request-failed": "เชื่อมต่อ Firebase ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต",
-    "auth/operation-not-allowed": "ยังไม่ได้เปิดใช้ Email/Password ใน Firebase Console",
+    "auth/operation-not-allowed":
+      "ยังไม่ได้เปิดใช้ Email/Password ใน Firebase Console — ไปที่ Authentication → Sign-in method → Email/Password แล้วกด Enable/Save",
+    "auth/configuration-not-found":
+      "ยังไม่ได้ตั้งค่า Email/Password ใน Firebase Console — ไปที่ Authentication → Sign-in method แล้วเปิด Email/Password",
+    "auth/admin-restricted-operation":
+      "การสมัครด้วยอีเมล/รหัสผ่านถูกจำกัด — ตรวจสอบ Authentication → Settings → User actions",
     "auth/requires-recent-login": "เพื่อความปลอดภัย กรุณาออกจากระบบแล้วเข้าสู่ระบบใหม่ก่อนทำรายการนี้",
     "auth/user-disabled": "บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ",
     "auth/missing-email": "กรุณากรอกอีเมลก่อนดำเนินการ",

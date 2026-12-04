@@ -65,11 +65,20 @@ export const firebaseConfig = {
 
 ## 4. เปิดใช้ Email/Password Authentication
 
+> **สำคัญที่สุด:** ถ้าขั้นตอนนี้ยังไม่ทำ การสมัคร/เข้าสู่ระบบจะขึ้น
+> `auth/operation-not-allowed` หรือข้อความ
+> “ยังไม่ได้เปิดใช้ Email/Password ใน Firebase Console”
+> ไม่ว่าจะใช้อีเมลจริงหรืออีเมลสมมติก็สมัครไม่ได้ เพราะ Firebase ปิดprovider ไว้
+>
+> เปิดลิงก์ตรงนี้ได้เลย:
+> <https://console.firebase.google.com/project/novelist-24d10/authentication/providers>
+
 1. เมนูซ้าย → **Build → Authentication**
 2. ถ้ายังไม่เคยใช้ กด **Get started**
 3. แท็บ **Sign-in method** → เลือก **Email/Password**
 4. เปิด **Enable** แล้วกด **Save**
-5. (ไม่ต้องเปิด Email link หรือ Google ในรอบนี้)
+5. กลับมาเว็บแล้วรอประมาณ 1–2 นาที จากนั้นลองสมัคร/เข้าสู่ระบบใหม่
+6. (ไม่ต้องเปิด Email link หรือ Google ในรอบนี้)
 
 ### 4.1 ตั้งเทมเพลตอีเมลภาษาไทย (แนะนำ)
 

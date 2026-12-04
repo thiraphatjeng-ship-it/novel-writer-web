@@ -1189,6 +1189,15 @@
   background: var(--danger-soft);
   color: var(--danger);
   font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.auth-modal__error .link-btn {
+  display: inline-block;
+  margin-top: 4px;
+  color: inherit;
+  font-weight: 600;
+  font-size: inherit;
 }
 
 .auth-modal__hint {

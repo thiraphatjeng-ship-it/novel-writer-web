@@ -15,6 +15,8 @@ let activeClose = null;
  * @param {string} [options.message] ข้อความเชิญชวน เช่น อธิบายว่าทำไมต้องล็อกอิน
  * @param {(user: object) => void} [options.onSuccess]
  */
+import { firebaseConfig } from "../config/firebase-config.js";
+
 export function openAuthModal({ mode = "login", message = "", onSuccess = null } = {}) {
   if (activeClose) {
     return null;
@@ -46,7 +48,27 @@ export function openAuthModal({ mode = "login", message = "", onSuccess = null }
 
   function showError(text) {
     errorBox.hidden = !text;
-    errorBox.textContent = text || "";
+    if (!text) {
+      errorBox.replaceChildren();
+      return;
+    }
+    const nodes = [document.createTextNode(text)];
+    if (text.includes("Email/Password") || text.includes("Firebase Console")) {
+      nodes.push(
+        el("br"),
+        el(
+          "a",
+          {
+            class: "link-btn",
+            href: `https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/providers`,
+            target: "_blank",
+            rel: "noopener noreferrer",
+          },
+          "เปิด Firebase Console → Authentication"
+        )
+      );
+    }
+    errorBox.replaceChildren(...nodes);
   }
 
   function renderTabs() {
