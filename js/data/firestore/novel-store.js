@@ -81,14 +81,28 @@ export const firestoreNovelStore = {
   async listMine(uidValue, { limit = 100 } = {}) {
     if (!uidValue) return [];
     const { db, fs } = await core();
-    const query = fs.query(
-      fs.collection(db, NOVELS),
-      fs.where("ownerId", "==", uidValue),
-      fs.orderBy("updatedAt", "desc"),
-      fs.limit(limit)
-    );
-    const docs = await listQueryDocs(query);
-    return docs.map(novelFromDoc);
+    const collectionRef = fs.collection(db, NOVELS);
+
+    // authorId คือฟิลด์หลัก (ตรงกับ Firestore Rules)
+    // ส่วน ownerId ช่วยให้เอกสารเวอร์ชันเก่ายังแสดงใน "นิยายของฉัน"
+    const [byAuthor, byOwner] = await Promise.all([
+      listQueryDocs(
+        fs.query(collectionRef, fs.where("authorId", "==", uidValue), fs.limit(limit))
+      ),
+      listQueryDocs(
+        fs.query(collectionRef, fs.where("ownerId", "==", uidValue), fs.limit(limit))
+      ),
+    ]);
+
+    const unique = new Map();
+    for (const snapshot of [...byAuthor, ...byOwner]) {
+      if (!unique.has(snapshot.id)) unique.set(snapshot.id, snapshot);
+    }
+
+    // เรียงลำดับฝั่ง client เพื่อลดความจำเป็นของ composite index
+    return [...unique.values()]
+      .map(novelFromDoc)
+      .sort((a, b) => b.updatedAt - a.updatedAt);
   },
 
   async listChapters(novelId) {
@@ -331,7 +345,7 @@ export const firestoreNovelStore = {
     };
   },
 
-  async importNovels(payload, { uidValue, authorName = "", mode = "merge", onProgress = null } = {}) {
+  async importNovels(payload, { uidValue, authorName = "", authorEmail = "", mode = "merge", onProgress = null } = {}) {
     if (!uidValue) throw new Error("กรุณาเข้าสู่ระบบก่อนนำเข้าข้อมูล");
     const { db, fs } = await core();
     const result = { novels: 0, chapters: 0, skipped: 0 };
@@ -354,6 +368,8 @@ export const firestoreNovelStore = {
       const record = normalizeNovel({
         ...rawNovel,
         id: novelRef.id,
+        authorId: uidValue,
+        authorEmail: authorEmail || rawNovel.authorEmail || "",
         ownerId: uidValue,
         authorName: authorName || rawNovel.authorName || "",
         source: "cloud",

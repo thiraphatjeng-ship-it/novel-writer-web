@@ -31,9 +31,13 @@
 ### ระบบสมาชิก
 
 - สมัคร/เข้าสู่ระบบด้วยอีเมล + รหัสผ่าน
+- **ส่งอีเมลยืนยันตัวตนอัตโนมัติ** หลังสมัคร และมีปุ่มส่งซ้ำ/ตรวจสอบสถานะที่หน้าบัญชี
+- **ลืมรหัสผ่าน** — ส่งอีเมลตั้งรหัสใหม่ผ่าน Firebase
 - โปรไฟล์นามปากกาและคำแนะนำตัว
-- สิทธิ์จัดการเฉพาะเจ้าของนิยาย (ตรวจทั้ง UI และ Firestore Rules)
+- สิทธิ์จัดการเฉพาะเจ้าของนิยาย (ตรวจทั้ง UI และ Firestore Rules ด้วย `authorId`)
+- **ซ่อนปุ่มแก้ไข/เพิ่มตอน/ลบตอนทันที** เมื่อ UID ไม่ตรงกับเจ้าของเรื่อง
 - Guest ถูกบล็อกการสร้าง/แก้ไข/คอมเมนต์ และจะถูกชวนให้เข้าสู่ระบบ
+- บัญชีเจ้าของนิยายตั้งต้น (`SAMPLE_OWNER_EMAIL`) ได้รับสิทธิ์เรื่องตัวอย่างโดยอัตโนมัติ
 
 ---
 
@@ -79,19 +83,36 @@ python -m http.server 8000
 
 ## ตั้งค่า Firebase
 
+โปรเจกต์นี้เชื่อมต่อ Firebase โปรเจกต์ **`novelist-24d10`**
+และกรอก config ไว้ใน [`js/config/firebase-config.js`](js/config/firebase-config.js) แล้ว
+
 อ่านคู่มือทีละขั้นแบบละเอียดที่
 **[`docs/firebase-setup.md`](docs/firebase-setup.md)**
 
 สรุปสั้น ๆ
 
-1. สร้างโปรเจกต์ Firebase → เพิ่ม Web App → คัดลอก config
-2. วาง config ใน `js/config/firebase-config.js`
-3. เปิด **Authentication → Email/Password**
-4. สร้าง **Firestore Database**
-5. Publish [`firestore.rules`](firestore.rules)
-6. สร้าง index จาก [`firestore.indexes.json`](firestore.indexes.json)
-7. เพิ่ม Authorized domains (เช่น `localhost`, `<user>.github.io`)
-8. รีเฟรชเว็บ → footer ต้องขึ้น “โหมด Firebase”
+1. เปิด **Authentication → Email/Password**
+2. ตั้งเทมเพลตอีเมลยืนยัน/รีเซ็ตรหัสผ่าน (แนะนำภาษาไทย)
+3. สร้าง **Firestore Database**
+4. Publish [`firestore.rules`](firestore.rules)
+5. สร้าง index จาก [`firestore.indexes.json`](firestore.indexes.json)
+6. เพิ่ม Authorized domains (เช่น `localhost`, `127.0.0.1`, `<user>.github.io`)
+7. รีเฟรชเว็บ → footer ต้องขึ้น “โหมด Firebase”
+
+### เจ้าของนิยายตั้งต้น
+
+ค่าเริ่มต้นใน `js/config/firebase-config.js`:
+
+```js
+export const SAMPLE_OWNER_EMAIL = "thiraphatsawatchai@gmail.com";
+```
+
+เมื่อบัญชีนี้ล็อกอินและ **ยืนยันอีเมลแล้ว** ระบบจะติดตั้ง/อ้างสิทธิ์นิยายตั้งต้น
+(`ตำนานหลัวหมิง` และ `คลังข้อมูลประกอบ`) ขึ้น Firestore
+พร้อม `authorId` เป็น UID ของบัญชีนี้ ทำให้มีเพียงบัญชีนี้ที่แก้ไขได้
+
+> หากอีเมลจริงต่างจากนี้ ให้แก้ทั้ง `firebase-config.js`
+> และ `firestore.rules` (ฟังก์ชัน `seedOwnerEmail()`) ให้ตรงกัน
 
 ---
 
@@ -140,7 +161,8 @@ python -m http.server 8000
 │  │  └─ firestore/
 │  │     ├─ novel-store.js
 │  │     ├─ comment-store.js
-│  │     └─ engagement-store.js
+│  │     ├─ engagement-store.js
+│  │     └─ sample-seed.js     # ติดตั้ง/อ้างสิทธิ์นิยายตั้งต้น
 │  ├─ services/
 │  │  ├─ novel-service.js
 │  │  ├─ engagement-service.js
@@ -183,7 +205,9 @@ python -m http.server 8000
 │  ├─ data-model.md
 │  └─ testing-checklist.md
 ├─ firestore.rules
-└─ firestore.indexes.json
+├─ firestore.indexes.json
+├─ firebase.json
+└─ .firebaserc
 ```
 
 ---
@@ -229,11 +253,15 @@ node scripts/build-public-catalog.mjs
 - **Demo:** รหัสผ่านถูก hash ด้วย SHA-256 + salt ใน localStorage
   ใช้เพื่อสาธิตเท่านั้น ไม่ใช่ระดับ production
 - **Firebase:** ใช้ Firebase Auth + Firestore Security Rules
-  - Public novel อ่านได้โดยไม่ต้องล็อกอิน
-  - Private novel เห็นเฉพาะเจ้าของ
-  - เขียนตอน/เนื้อหาได้เฉพาะเจ้าของ
+  - ทุกคนอ่านนิยาย/ตอน/คอมเมนต์ได้ (`allow read: if true` ตามข้อกำหนด)
+  - เขียน/แก้ไข/ลบนิยายและตอนได้เฉพาะเจ้าของ (`authorId == request.auth.uid`)
+  - UI ซ่อนปุ่มแก้ไข/จัดการทันทีเมื่อ UID ไม่ตรงกับ `authorId`
   - คอมเมนต์/ถูกใจต้องล็อกอิน และลบได้ตามสิทธิ์
   - ตัวนับเปลี่ยนได้ทีละ ±1
+  - นิยายตั้งต้นอ้างสิทธิ์โดยอีเมลเจ้าของที่กำหนดเท่านั้น
+- **หมายเหตุความเป็นส่วนตัว:** การเปิด `allow read: if true` ทำให้เอกสารนิยาย
+  (รวมที่ตั้งเป็น private) ถูกอ่านผ่าน API ได้ หากต้องการซ่อนภายหลัง
+  ให้แก้ Rules ตามคอมเมนต์ใน `firestore.rules`
 - ห้ามใส่ Service Account Key / Admin SDK Key ฝั่ง client
 
 ---

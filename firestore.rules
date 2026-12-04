@@ -1,20 +1,51 @@
 rules_version = '2';
 
 // =========================================================================
-// Novelist — Firestore Security Rules (MVP)
+// Novelist — Firestore Security Rules
 // วิธีใช้: Firebase Console → Firestore Database → Rules → วางไฟล์นี้แล้ว Publish
 // หรือรัน: firebase deploy --only firestore:rules
+//
+// หลักการ:
+//   - ทุกคนอ่านนิยาย/ตอน/คอมเมนต์ได้ (allow read: if true) ตามข้อกำหนด
+//   - เขียน/แก้ไข/ลบนิยายและตอนได้เฉพาะเจ้าของเรื่อง
+//     โดยตรวจ request.auth.uid == resource.data.authorId
+//     (รองรับเอกสารเก่าที่มีเฉพาะ ownerId ด้วย)
+//   - คอมเมนต์: สมาชิกที่ล็อกอินสร้างได้ และลบได้เฉพาะเจ้าของคอมเมนต์หรือเจ้าของเรื่อง
+//   - ถูกใจ: เฉพาะบัญชีตัวเอง
+//   - เจ้าของอีเมล SAMPLE_OWNER_EMAIL อ้างสิทธิ์นิยายตั้งต้น (authorId == 'sample') ได้ครั้งเดียว
+//
+// หมายเหตุความเป็นส่วนตัว:
+//   การเปิด allow read: if true ทำให้ "นิยายส่วนตัว" ถูกอ่านได้ผ่าน API
+//   หากต้องการซ่อนนิยายส่วนตัวภายหลัง ให้เปลี่ยนเป็น
+//   allow read: if resource.data.visibility == 'public' || isNovelOwner(novelId);
 // =========================================================================
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // อีเมลเจ้าของนิยายตั้งต้น — ต้องตรงกับ SAMPLE_OWNER_EMAIL ใน js/config/firebase-config.js
+    function seedOwnerEmail() {
+      return 'thiraphatsawatchai@gmail.com';
+    }
+
     function signedIn() {
       return request.auth != null;
     }
 
+    function hasEmail() {
+      return signedIn() && request.auth.token.email != null;
+    }
+
     function isSelf(uid) {
       return signedIn() && request.auth.uid == uid;
+    }
+
+    // ต้องเป็นอีเมลเจ้าของที่ยืนยันแล้วเท่านั้น
+    // เพื่อป้องกันการสมัครด้วยอีเมลนี้ก่อนเจ้าตัวจริงและอ้างสิทธิ์นิยายตั้งต้น
+    function isSeedOwner() {
+      return hasEmail()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == seedOwnerEmail();
     }
 
     function novelRef(novelId) {
@@ -25,16 +56,47 @@ service cloud.firestore {
       return get(novelRef(novelId)).data;
     }
 
-    function isPublicNovel(novelId) {
-      return novelData(novelId).visibility == 'public';
+    function hasField(data, field) {
+      return data != null && data.keys().hasAny([field]);
+    }
+
+    // เจ้าของข้อมูล: ใช้ authorId เป็นหลัก และรองรับ ownerId ของเอกสารเวอร์ชันเก่า
+    function isOwnerData(data, uid) {
+      return data != null && (
+        (hasField(data, 'authorId') && data.authorId == uid)
+        || (!hasField(data, 'authorId') && hasField(data, 'ownerId') && data.ownerId == uid)
+      );
+    }
+
+    // นิยายตั้งต้นที่ยังไม่มีเจ้าของจริง (authorId/ownerId เป็น 'sample')
+    function isSampleOwned(data) {
+      return data != null && (
+        (hasField(data, 'authorId') && data.authorId == 'sample')
+        || (!hasField(data, 'authorId') && hasField(data, 'ownerId') && data.ownerId == 'sample')
+      );
     }
 
     function isNovelOwner(novelId) {
-      return signedIn() && novelData(novelId).ownerId == request.auth.uid;
+      return signedIn() && isOwnerData(novelData(novelId), request.auth.uid);
     }
 
-    function canReadNovel(novelId) {
-      return isPublicNovel(novelId) || isNovelOwner(novelId);
+    // ฟิลด์ขั้นต่ำของนิยายที่สร้างใหม่ (ต้องเป็นของผู้สร้างและอีเมลตรงกับ token)
+    function hasValidNovelCreateShape() {
+      return hasEmail()
+        && request.resource.data.authorId == request.auth.uid
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.authorEmail == request.auth.token.email.lower()
+        && request.resource.data.source == 'cloud'
+        && request.resource.data.title is string
+        && request.resource.data.title.size() > 0
+        && request.resource.data.title.size() <= 120
+        && request.resource.data.visibility in ['public', 'private'];
+    }
+
+    // ID ของนิยายตั้งต้นถูกจองไว้ให้เจ้าของอีเมล SAMPLE_OWNER_EMAIL เท่านั้น
+    // กันไม่ให้บัญชีอื่นสร้างเอกสารทับ ID เหล่านี้ก่อนเจ้าตัวจริง
+    function isReservedSeedId(novelId) {
+      return novelId == 'nvl_seed_main' || novelId == 'nvl_seed_world';
     }
 
     function isCounterOnlyUpdate() {
@@ -42,13 +104,25 @@ service cloud.firestore {
         .hasOnly(['viewCount', 'likeCount', 'commentCount']);
     }
 
+    // ค่าตัวนับต้องเป็นจำนวนเต็มไม่ติดลบ และเปลี่ยนได้ครั้งละไม่เกิน 1
+    // อ่านค่าตัวนับโดยรองรับเอกสารเก่าที่อาจไม่มีฟิลด์นี้
+    function counterOf(data, field) {
+      return data != null ? data.get(field, 0) : 0;
+    }
+
     function isSmallCounterChange() {
-      return request.resource.data.viewCount >= resource.data.viewCount
-        && request.resource.data.viewCount <= resource.data.viewCount + 1
-        && request.resource.data.likeCount >= resource.data.likeCount - 1
-        && request.resource.data.likeCount <= resource.data.likeCount + 1
-        && request.resource.data.commentCount >= resource.data.commentCount - 1
-        && request.resource.data.commentCount <= resource.data.commentCount + 1;
+      return counterOf(request.resource.data, 'viewCount') is int
+        && counterOf(request.resource.data, 'viewCount') >= 0
+        && counterOf(request.resource.data, 'viewCount') >= counterOf(resource.data, 'viewCount')
+        && counterOf(request.resource.data, 'viewCount') <= counterOf(resource.data, 'viewCount') + 1
+        && counterOf(request.resource.data, 'likeCount') is int
+        && counterOf(request.resource.data, 'likeCount') >= 0
+        && counterOf(request.resource.data, 'likeCount') >= counterOf(resource.data, 'likeCount') - 1
+        && counterOf(request.resource.data, 'likeCount') <= counterOf(resource.data, 'likeCount') + 1
+        && counterOf(request.resource.data, 'commentCount') is int
+        && counterOf(request.resource.data, 'commentCount') >= 0
+        && counterOf(request.resource.data, 'commentCount') >= counterOf(resource.data, 'commentCount') - 1
+        && counterOf(request.resource.data, 'commentCount') <= counterOf(resource.data, 'commentCount') + 1;
     }
 
     // ---------------------------- โปรไฟล์ผู้ใช้ ----------------------------
@@ -63,49 +137,50 @@ service cloud.firestore {
 
       // รายการติดตาม/คั่นหน้า
       match /bookmarks/{novelId} {
-        allow read: if isSelf(uid);
-        allow create, update: if isSelf(uid);
-        allow delete: if isSelf(uid);
+        allow read, create, update, delete: if isSelf(uid);
       }
     }
 
     // ------------------------------- นิยาย -------------------------------
     match /novels/{novelId} {
-      allow read: if resource.data.visibility == 'public'
-        || (signedIn() && resource.data.ownerId == request.auth.uid);
+      // ทุกคนอ่านได้ (รวมผู้เยี่ยมชม)
+      allow read: if true;
 
-      allow create: if signedIn()
-        && request.resource.data.ownerId == request.auth.uid
-        && request.resource.data.source == 'cloud'
-        && request.resource.data.title is string
-        && request.resource.data.title.size() > 0
-        && request.resource.data.title.size() <= 120
-        && request.resource.data.visibility in ['public', 'private'];
+      allow create: if hasValidNovelCreateShape()
+        && (!isReservedSeedId(novelId) || isSeedOwner());
 
+      // เจ้าของเรื่องแก้ไขได้ทุกฟิลด์ (รองรับเอกสารเก่าที่มีเฉพาะ ownerId)
+      // เจ้าของอีเมลตั้งต้นอ้างสิทธิ์นิยายตั้งต้นที่ยังเป็น authorId 'sample'
+      // ผู้อ่านที่ล็อกอินอัปเดตตัวนับ view/like/comment ได้ทีละ 1
       allow update: if signedIn() && (
-        resource.data.ownerId == request.auth.uid
-        || (canReadNovel(novelId) && isCounterOnlyUpdate() && isSmallCounterChange())
+        isOwnerData(resource.data, request.auth.uid)
+        || (
+          isSeedOwner()
+          && isSampleOwned(resource.data)
+          && request.resource.data.authorId == request.auth.uid
+        )
+        || (isCounterOnlyUpdate() && isSmallCounterChange())
       );
 
-      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+      // ลบได้เฉพาะเจ้าของเรื่อง
+      allow delete: if signedIn() && isOwnerData(resource.data, request.auth.uid);
 
       // -------------------------------- ตอน --------------------------------
       match /chapters/{chapterId} {
-        allow read: if canReadNovel(novelId);
+        allow read: if true;
         allow create, update, delete: if isNovelOwner(novelId);
       }
 
       // ---------------------------- เนื้อหาตอน ----------------------------
       match /chapterBodies/{chapterId} {
-        allow read: if canReadNovel(novelId);
+        allow read: if true;
         allow create, update, delete: if isNovelOwner(novelId);
       }
 
       // ------------------------------ คอมเมนต์ ------------------------------
       match /comments/{commentId} {
-        allow read: if canReadNovel(novelId);
+        allow read: if true;
         allow create: if signedIn()
-          && canReadNovel(novelId)
           && request.resource.data.uid == request.auth.uid
           && request.resource.data.text is string
           && request.resource.data.text.size() > 0
@@ -118,8 +193,8 @@ service cloud.firestore {
 
       // -------------------------------- ถูกใจ -------------------------------
       match /likes/{uid} {
-        allow read: if canReadNovel(novelId);
-        allow create: if isSelf(uid) && canReadNovel(novelId);
+        allow read: if true;
+        allow create: if isSelf(uid);
         allow delete: if isSelf(uid) || isNovelOwner(novelId);
         allow update: if false;
       }

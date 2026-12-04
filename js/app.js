@@ -16,7 +16,7 @@ import { chaptersView } from "./views/chapters-view.js";
 import { writerView } from "./views/writer-view.js";
 import { readerView } from "./views/reader-view.js";
 import { icon, el } from "./utils/dom.js";
-import { toast, toastError } from "./components/toast.js";
+import { toast, toastError, toastSuccess } from "./components/toast.js";
 
 const THEME_ICON = { light: "sun", sepia: "book", dark: "moon" };
 
@@ -123,6 +123,48 @@ async function boot() {
   setupHeader(router);
   router.start();
 
+  // เจ้าของนิยายตั้งต้น: ติดตั้ง/อ้างสิทธิ์เรื่องตัวอย่างเข้าบัญชีบน Firestore ครั้งแรก
+  let seedChecked = false;
+  async function maybeSeedSamples() {
+    if (seedChecked || !auth.isFirebase || !auth.isSeedOwner) return;
+    // รอให้ยืนยันอีเมลก่อน (Rules อนุญาตเฉพาะอีเมลเจ้าของที่ยืนยันแล้ว)
+    // เมื่อกด "ฉันยืนยันแล้ว" ระบบจะ emit และเรียกฟังก์ชันนี้อีกครั้ง
+    if (!auth.isVerified) return;
+    seedChecked = true;
+    const result = await novelService.ensureSampleOwnership();
+
+    if (result.error) {
+      toast(
+        "ติดตั้งนิยายตั้งต้นเข้าบัญชีไม่สำเร็จ — ตรวจสอบว่าเปิด Firestore และ Publish Rules แล้ว จากนั้นรีเฟรชหน้าเว็บ",
+        { type: "warning", duration: 10000 }
+      );
+      return;
+    }
+    if (!result.changed) return;
+
+    const detail =
+      result.imported > 0
+        ? `ติดตั้งนิยายตั้งต้นเข้าบัญชีของคุณแล้ว ${result.imported} เรื่อง`
+        : result.claimed > 0
+          ? `อ้างสิทธิ์นิยายตั้งต้นเข้าบัญชีของคุณแล้ว ${result.claimed} เรื่อง`
+          : result.repaired > 0
+            ? `ซ่อมแซมตอนที่ขาดให้ ${result.repaired} เรื่อง`
+            : "อัปเดตข้อมูลเจ้าของนิยายตั้งต้นแล้ว";
+    toastSuccess(`${detail} — ตอนนี้แก้ไขได้เฉพาะบัญชีนี้`, { duration: 8000 });
+
+    const path = (window.location.hash.replace(/^#/, "").split("?")[0] || "/").trim();
+    if (
+      path === "/" ||
+      path === "/studio" ||
+      path === "/account" ||
+      path.startsWith("/novel/nvl_seed") ||
+      path.startsWith("/read/nvl_seed")
+    ) {
+      router.render();
+    }
+  }
+  auth.onChange(() => maybeSeedSamples());
+  maybeSeedSamples();
 }
 
 boot().catch((error) => {

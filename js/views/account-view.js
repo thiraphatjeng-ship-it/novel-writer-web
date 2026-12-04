@@ -86,6 +86,9 @@ export async function accountView({ router }) {
     ? "บัญชีและนิยายของคุณซิงก์ผ่าน Firestore จึงเปิดอ่านจากอุปกรณ์อื่นได้"
     : "โหมดสาธิต: บัญชีและนิยายเก็บในเบราว์เซอร์นี้เท่านั้น รหัสผ่านถูกเข้ารหัสแบบพื้นฐานเพื่อการสาธิต";
 
+  const verified = auth.isFirebase ? user.emailVerified === true : true;
+  const verifyCard = auth.isFirebase ? buildVerificationCard({ user, verified, router }) : null;
+
   const element = el(
     "section",
     { class: "account-page" },
@@ -127,7 +130,18 @@ export async function accountView({ router }) {
             {},
             el("h2", { class: "account-card__name" }, user.penName),
             el("p", { class: "small muted" }, user.email),
-            el("span", { class: "badge badge--soft" }, modeLabel)
+            el(
+              "div",
+              { class: "row", style: { gap: "6px", flexWrap: "wrap" } },
+              el("span", { class: "badge badge--soft" }, modeLabel),
+              auth.isFirebase
+                ? el(
+                    "span",
+                    { class: `badge ${verified ? "badge--published" : "badge--draft"}` },
+                    verified ? "ยืนยันอีเมลแล้ว" : "ยังไม่ยืนยันอีเมล"
+                  )
+                : null
+            )
           )
         ),
         el("p", { class: "small faint" }, modeHint),
@@ -145,11 +159,13 @@ export async function accountView({ router }) {
           fact("อีเมล", user.email),
           fact("นามปากกา", user.penName),
           fact("สมัครเมื่อ", user.createdAt ? formatDate(user.createdAt) : "-"),
-          fact("โหมดการทำงาน", modeLabel)
+          fact("โหมดการทำงาน", modeLabel),
+          auth.isFirebase ? fact("สถานะอีเมล", verified ? "ยืนยันแล้ว" : "ยังไม่ยืนยัน") : null
         )
       ),
       el("div", { class: "account-card" }, el("h2", { class: "account-card__title" }, "แก้ไขโปรไฟล์"), form)
     ),
+    verifyCard,
     el(
       "div",
       { class: "account-danger" },
@@ -196,6 +212,91 @@ export async function accountView({ router }) {
       unsubscribe();
     },
   };
+}
+
+function buildVerificationCard({ user, verified, router }) {
+  if (verified) {
+    return el(
+      "div",
+      { class: "account-card account-card--verify is-ok" },
+      el(
+        "div",
+        { class: "account-card__title-row" },
+        el("h2", { class: "account-card__title" }, "สถานะอีเมล"),
+        el("span", { class: "badge badge--published" }, "ยืนยันแล้ว")
+      ),
+      el("p", { class: "small muted" }, `อีเมล ${user.email} ได้รับการยืนยันแล้ว คุณพร้อมใช้งานทุกฟีเจอร์`)
+    );
+  }
+
+  const resendButton = el(
+    "button",
+    {
+      type: "button",
+      class: "btn btn--primary btn--sm",
+      html: `${icon("send", { size: 15 })}<span>ส่งอีเมลยืนยันอีกครั้ง</span>`,
+    }
+  );
+  const refreshButton = el(
+    "button",
+    {
+      type: "button",
+      class: "btn btn--ghost btn--sm",
+      html: `${icon("check", { size: 15 })}<span>ฉันยืนยันแล้ว</span>`,
+    }
+  );
+
+  resendButton.addEventListener("click", async () => {
+    resendButton.disabled = true;
+    try {
+      await auth.sendVerificationEmail();
+      toastSuccess("ส่งอีเมลยืนยันอีกครั้งแล้ว กรุณาตรวจสอบกล่องจดหมายและโฟลเดอร์สแปม", {
+        duration: 7000,
+      });
+    } catch (error) {
+      toastError(error?.message || "ส่งอีเมลยืนยันไม่สำเร็จ");
+    } finally {
+      resendButton.disabled = false;
+    }
+  });
+
+  refreshButton.addEventListener("click", async () => {
+    refreshButton.disabled = true;
+    try {
+      const next = await auth.refreshUser();
+      if (next?.emailVerified) {
+        toastSuccess("ยืนยันอีเมลสำเร็จแล้ว");
+        router.render();
+      } else {
+        toast("ยังไม่พบการยืนยัน — กรุณากดลิงก์ในอีเมลก่อน แล้วกดตรวจสอบอีกครั้ง", {
+          type: "warning",
+          duration: 6000,
+        });
+      }
+    } catch (error) {
+      toastError(error?.message || "ตรวจสอบสถานะอีเมลไม่สำเร็จ");
+    } finally {
+      refreshButton.disabled = false;
+    }
+  });
+
+  return el(
+    "div",
+    { class: "account-card account-card--verify" },
+    el(
+      "div",
+      { class: "account-card__title-row" },
+      el("h2", { class: "account-card__title" }, "ยืนยันอีเมลของคุณ"),
+      el("span", { class: "badge badge--draft" }, "ยังไม่ยืนยัน")
+    ),
+    el(
+      "p",
+      { class: "small muted" },
+      `เราได้ส่งลิงก์ยืนยันไปที่ ${user.email} แล้ว กรุณาเปิดอีเมลและกดลิงก์เพื่อยืนยันตัวตน ` +
+        "หากไม่พบอีเมล ให้ตรวจสอบโฟลเดอร์สแปมหรือกดส่งอีกครั้ง"
+    ),
+    el("div", { class: "row", style: { flexWrap: "wrap" } }, resendButton, refreshButton)
+  );
 }
 
 function buildGuest(router) {

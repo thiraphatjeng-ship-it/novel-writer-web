@@ -4,7 +4,7 @@
  * มิฉะนั้นใช้บัญชีจำลองใน localStorage (โหมด Demo)
  */
 
-import { isFirebaseConfigured } from "../config/firebase-config.js";
+import { isFirebaseConfigured, isSampleOwnerEmail } from "../config/firebase-config.js";
 import { repository } from "../store/repository.js";
 import { toast } from "../components/toast.js";
 
@@ -52,7 +52,7 @@ class AuthService {
     });
 
     if (this.mode === "demo" && this.user) {
-      await repository.claimLegacyNovels(this.user.uid, this.user.penName);
+      await repository.claimLegacyNovels(this.user.uid, this.user.penName, this.user.email);
     }
 
     this.initialized = true;
@@ -67,6 +67,16 @@ class AuthService {
     return this.mode === "firebase";
   }
 
+  /** บัญชีนี้เป็นเจ้าของนิยายตั้งต้นหรือไม่ (ใช้ติดตั้ง/อ้างสิทธิ์นิยายตั้งต้น) */
+  get isSeedOwner() {
+    return this.mode === "firebase" && isSampleOwnerEmail(this.user?.email);
+  }
+
+  /** อีเมลยืนยันแล้วหรือยัง (โหมด Demo ถือว่ายืนยันแล้ว) */
+  get isVerified() {
+    return this.mode === "demo" || this.user?.emailVerified === true;
+  }
+
   get displayName() {
     return this.user?.penName || this.user?.email?.split("@")[0] || "ผู้เยี่ยมชม";
   }
@@ -74,7 +84,9 @@ class AuthService {
   async register({ email, password, penName }) {
     const user = await this.adapter.register({ email, password, penName });
     this.user = user;
-    if (this.mode === "demo") await repository.claimLegacyNovels(user.uid, user.penName);
+    if (this.mode === "demo") {
+      await repository.claimLegacyNovels(user.uid, user.penName, user.email);
+    }
     this.emit();
     return user;
   }
@@ -82,7 +94,10 @@ class AuthService {
   async login({ email, password }) {
     const user = await this.adapter.login({ email, password });
     this.user = user;
-    if (this.mode === "demo") await repository.claimLegacyNovels(user.uid, user.penName);
+    if (this.mode === "demo") {
+      await repository.claimLegacyNovels(user.uid, user.penName, user.email);
+    }
+    // ข้อความเตือนอีเมลยังไม่ยืนยันแสดงจาก auth-modal เพื่อไม่ให้ toast ซ้ำ
     this.emit();
     return user;
   }
@@ -100,7 +115,7 @@ class AuthService {
       // อัปเดตนามปากกาบนนิยายในเครื่องให้ตรงกัน
       let changed = false;
       for (const novel of repository.novels) {
-        if (novel.source === "local" && novel.ownerId === user.uid) {
+        if (novel.source === "local" && (novel.authorId || novel.ownerId) === user.uid) {
           novel.authorName = user.penName;
           changed = true;
         }
@@ -116,6 +131,28 @@ class AuthService {
       throw new Error("โหมด Demo ไม่มีการส่งอีเมลรีเซ็ตรหัสผ่าน กรุณาสร้างบัญชีใหม่");
     }
     await this.adapter.resetPassword(email);
+  }
+
+  /** ส่งอีเมลยืนยันตัวตนอีกครั้ง (Firebase เท่านั้น) */
+  async sendVerificationEmail() {
+    if (this.mode !== "firebase" || typeof this.adapter.sendVerificationEmail !== "function") {
+      throw new Error("โหมด Demo ไม่มีการส่งอีเมลยืนยัน");
+    }
+    if (!this.user) throw new Error("กรุณาเข้าสู่ระบบก่อน");
+    if (this.user.emailVerified) return true;
+    await this.adapter.sendVerificationEmail();
+    return true;
+  }
+
+  /** ดึงสถานะล่าสุดจาก Firebase (เช่น หลังกดลิงก์ยืนยันในอีเมลแล้ว) */
+  async refreshUser() {
+    if (this.mode !== "firebase" || typeof this.adapter.reloadCurrent !== "function") {
+      return this.user;
+    }
+    const user = await this.adapter.reloadCurrent();
+    this.user = user;
+    this.emit();
+    return user;
   }
 
   onChange(listener) {

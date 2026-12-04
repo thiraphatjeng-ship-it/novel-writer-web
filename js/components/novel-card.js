@@ -21,7 +21,11 @@ const SOURCE_BADGE = {
  */
 export function novelCard(novel, { router, actions = [], compact = false } = {}) {
   const status = NOVEL_STATUS[novel.status] || NOVEL_STATUS.draft;
-  const isOwn = novel.source !== "sample" && auth.user && novel.ownerId === auth.user.uid;
+  const isOwn =
+    novel.source !== "sample" &&
+    auth.user &&
+    Boolean(novel.authorId || novel.ownerId) &&
+    (novel.authorId || novel.ownerId) === auth.user.uid;
   const source = SOURCE_BADGE[novel.source] || SOURCE_BADGE.local;
 
   const cover = el("div", { class: "novel-card__cover" });

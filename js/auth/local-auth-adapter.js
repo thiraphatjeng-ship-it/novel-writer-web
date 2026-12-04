@@ -140,6 +140,7 @@ function toPublicUser(record) {
   return {
     uid: record.uid,
     email: record.email,
+    emailVerified: true,
     penName: record.penName || record.email.split("@")[0],
     bio: record.bio || "",
     createdAt: record.createdAt || 0,

@@ -75,17 +75,32 @@ export class FirebaseAuthAdapter {
     if (String(password || "").length < 6) throw new Error("รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร");
     if (cleanName.length < 2) throw new Error("นามปากกาต้องมีอย่างน้อย 2 ตัวอักษร");
 
-    const { createUserWithEmailAndPassword, updateProfile } = this.fb.authModule;
+    const { createUserWithEmailAndPassword, updateProfile, sendEmailVerification } = this.fb.authModule;
     try {
       const credential = await createUserWithEmailAndPassword(this.fb.auth, cleanEmail, password);
       await updateProfile(credential.user, { displayName: cleanName });
-      await this._writeProfile(credential.user.uid, {
-        email: cleanEmail,
-        penName: cleanName,
-        bio: "",
-        role: "author",
-        createdAt: Date.now(),
-      });
+
+      // ส่งอีเมลยืนยันตัวตนทันทีหลังสมัคร (best-effort: ถ้าส่งไม่สำเร็จยังสมัครได้)
+      try {
+        await sendEmailVerification(credential.user);
+      } catch (mailError) {
+        console.warn("[Novelist] ส่งอีเมลยืนยันไม่สำเร็จ ผู้ใช้สามารถกดส่งอีกครั้งได้ที่หน้าบัญชี", mailError);
+      }
+
+      // เขียนโปรไฟล์ลง Firestore แบบ best-effort:
+      // หาก Rules ยังไม่พร้อม ผู้ใช้ยังสมัคร/เข้าสู่ระบบได้ และระบบจะสร้างโปรไฟล์ให้ภายหลัง
+      try {
+        await this._writeProfile(credential.user.uid, {
+          email: cleanEmail,
+          penName: cleanName,
+          bio: "",
+          role: "author",
+          createdAt: Date.now(),
+        });
+      } catch (profileError) {
+        console.warn("[Novelist] บันทึกโปรไฟล์ลง Firestore ไม่สำเร็จ (สมัครสมาชิกสำเร็จแล้ว)", profileError);
+      }
+
       this.current = await this._loadProfile(credential.user);
       this.emit();
       return this.current;
@@ -147,6 +162,42 @@ export class FirebaseAuthAdapter {
     }
   }
 
+  /** ส่งอีเมลยืนยันตัวตนอีกครั้งให้บัญชีที่กำลังล็อกอิน */
+  async sendVerificationEmail() {
+    const firebaseUser = this.fb.auth.currentUser;
+    if (!firebaseUser) throw new Error("กรุณาเข้าสู่ระบบก่อน");
+    if (firebaseUser.emailVerified) return true;
+    const { sendEmailVerification } = this.fb.authModule;
+    try {
+      await sendEmailVerification(firebaseUser);
+      return true;
+    } catch (error) {
+      throw new Error(mapAuthError(error));
+    }
+  }
+
+  /** รีโหลดข้อมูลผู้ใช้จาก Firebase เพื่ออัปเดตสถานะอีเมลยืนยัน */
+  async reloadCurrent() {
+    const firebaseUser = this.fb.auth.currentUser;
+    if (!firebaseUser) return null;
+    const { reload } = this.fb.authModule;
+    try {
+      await reload(firebaseUser);
+      // บังคับขอ ID token ใหม่ เพื่อให้ claim email_verified ตรงกับสถานะล่าสุด
+      // (ไม่เช่นนั้น Firestore Rules อาจยังเห็นอีเมลว่ายังไม่ยืนยัน)
+      try {
+        await firebaseUser.getIdToken(true);
+      } catch (tokenError) {
+        console.warn("[Novelist] รีเฟรช token หลังยืนยันอีเมลไม่สำเร็จ", tokenError);
+      }
+      this.current = await this._loadProfile(firebaseUser);
+      this.emit();
+      return this.current;
+    } catch (error) {
+      throw new Error(mapAuthError(error));
+    }
+  }
+
   async _loadProfile(firebaseUser) {
     const { doc, getDoc } = this.fb.firestoreModule;
     const ref = doc(this.fb.db, "users", firebaseUser.uid);
@@ -161,6 +212,7 @@ export class FirebaseAuthAdapter {
     const user = {
       uid: firebaseUser.uid,
       email: firebaseUser.email || "",
+      emailVerified: firebaseUser.emailVerified === true,
       penName:
         (data && data.penName) ||
         firebaseUser.displayName ||
@@ -193,6 +245,7 @@ function fallbackUser(firebaseUser) {
   return {
     uid: firebaseUser.uid,
     email: firebaseUser.email || "",
+    emailVerified: firebaseUser.emailVerified === true,
     penName: firebaseUser.displayName || String(firebaseUser.email || "นักอ่าน").split("@")[0],
     bio: "",
     createdAt: 0,
@@ -211,6 +264,11 @@ function mapAuthError(error) {
     "auth/too-many-requests": "พยายามเข้าสู่ระบบหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่",
     "auth/network-request-failed": "เชื่อมต่อ Firebase ไม่ได้ กรุณาตรวจสอบอินเทอร์เน็ต",
     "auth/operation-not-allowed": "ยังไม่ได้เปิดใช้ Email/Password ใน Firebase Console",
+    "auth/requires-recent-login": "เพื่อความปลอดภัย กรุณาออกจากระบบแล้วเข้าสู่ระบบใหม่ก่อนทำรายการนี้",
+    "auth/user-disabled": "บัญชีนี้ถูกระงับการใช้งาน กรุณาติดต่อผู้ดูแลระบบ",
+    "auth/missing-email": "กรุณากรอกอีเมลก่อนดำเนินการ",
+    "auth/missing-password": "กรุณากรอกรหัสผ่าน",
+    "auth/internal-error": "Firebase เกิดข้อผิดพลาดภายใน กรุณาลองใหม่ภายหลัง",
     "auth/unauthorized-domain":
       "โดเมนนี้ยังไม่ได้รับอนุญาตใน Firebase Console → Authentication → Settings → Authorized domains",
     "auth/invalid-api-key": "Firebase Config ไม่ถูกต้อง (apiKey)",

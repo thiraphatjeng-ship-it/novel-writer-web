@@ -72,11 +72,13 @@ export class Repository {
     return this.filterNovels(this.novels, { search, genre, sort });
   }
 
-  /** นิยายที่เป็นของผู้ใช้คนนี้ (ownerId ว่าง = ข้อมูลเก่าที่ยังไม่ถูกอ้างสิทธิ์) */
+  /** นิยายที่เป็นของผู้ใช้คนนี้ (authorId/ownerId ว่าง = ข้อมูลเก่าที่ยังไม่ถูกอ้างสิทธิ์) */
   listOwnNovels(ownerId, { search = "", genre = "all", sort = "updated" } = {}) {
-    const own = this.novels.filter(
-      (novel) => novel.source === "local" && (!novel.ownerId || novel.ownerId === ownerId)
-    );
+    const own = this.novels.filter((novel) => {
+      if (novel.source !== "local") return false;
+      const authorId = novel.authorId || novel.ownerId;
+      return !authorId || authorId === ownerId;
+    });
     return this.filterNovels(own, { search, genre, sort });
   }
 
@@ -163,12 +165,14 @@ export class Repository {
   }
 
   /** ให้บัญชี Demo คนแรกยึดนิยาย v1 ที่ยังไม่มีเจ้าของ */
-  async claimLegacyNovels(ownerId, authorName = "") {
+  async claimLegacyNovels(ownerId, authorName = "", authorEmail = "") {
     if (!ownerId) return 0;
     let claimed = 0;
     for (const novel of this.novels) {
-      if (novel.source !== "local" || novel.ownerId) continue;
+      if (novel.source !== "local" || novel.ownerId || novel.authorId) continue;
       novel.ownerId = ownerId;
+      novel.authorId = ownerId;
+      novel.authorEmail = String(authorEmail || "").trim().toLowerCase();
       if (!novel.authorName) novel.authorName = authorName;
       claimed += 1;
     }
@@ -279,7 +283,11 @@ export class Repository {
 
   async getStats({ ownerId = null } = {}) {
     const novels = ownerId
-      ? this.novels.filter((novel) => novel.source === "local" && (!novel.ownerId || novel.ownerId === ownerId))
+      ? this.novels.filter((novel) => {
+          if (novel.source !== "local") return false;
+          const authorId = novel.authorId || novel.ownerId;
+          return !authorId || authorId === ownerId;
+        })
       : this.novels;
     let chapterTotal = 0;
     let wordTotal = 0;
@@ -294,7 +302,11 @@ export class Repository {
 
   async exportPayload({ ownerId = null } = {}) {
     const source = ownerId
-      ? this.novels.filter((novel) => novel.source === "local" && (!novel.ownerId || novel.ownerId === ownerId))
+      ? this.novels.filter((novel) => {
+          if (novel.source !== "local") return false;
+          const authorId = novel.authorId || novel.ownerId;
+          return !authorId || authorId === ownerId;
+        })
       : this.novels;
     const novels = [];
     for (const novel of source) {
@@ -317,7 +329,7 @@ export class Repository {
     };
   }
 
-  async importPayload(payload, { mode = "replace", ownerId = "", authorName = "" } = {}) {
+  async importPayload(payload, { mode = "replace", ownerId = "", authorName = "", authorEmail = "" } = {}) {
     if (!payload || typeof payload !== "object" || !Array.isArray(payload.novels)) {
       throw new StorageError("ไฟล์สำรองไม่ถูกต้อง (ไม่พบรายการนิยาย)", { code: "INVALID_PAYLOAD" });
     }
@@ -374,6 +386,8 @@ export class Repository {
         ...rawNovel,
         id: novelId,
         ownerId: ownerId || rawNovel.ownerId || "",
+        authorId: ownerId || rawNovel.authorId || "",
+        authorEmail: authorEmail || rawNovel.authorEmail || "",
         authorName: authorName || rawNovel.authorName || "",
         source: "local",
         chapterCount: chapterRecords.length,

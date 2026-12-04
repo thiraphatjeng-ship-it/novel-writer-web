@@ -191,9 +191,22 @@ export function openAuthModal({ mode = "login", message = "", onSuccess = null }
           currentMode === "register"
             ? await auth.register({ email, password, penName })
             : await auth.login({ email, password });
-        toastSuccess(
-          currentMode === "register" ? `ยินดีต้อนรับ ${user.penName}!` : `ยินดีต้อนรับกลับ ${user.penName}`
-        );
+
+        if (auth.isFirebase && user.emailVerified === false) {
+          const prefix =
+            currentMode === "register"
+              ? `สมัครสำเร็จ! เราได้ส่งอีเมลยืนยันไปที่ ${user.email} แล้ว`
+              : `ยินดีต้อนรับกลับ ${user.penName} — อีเมลยังไม่ยืนยัน`;
+          toast(`${prefix} กรุณาตรวจสอบกล่องจดหมาย (และโฟลเดอร์สแปม)`, {
+            type: currentMode === "register" ? "success" : "warning",
+            duration: 9000,
+          });
+        } else {
+          toastSuccess(
+            currentMode === "register" ? `ยินดีต้อนรับ ${user.penName}!` : `ยินดีต้อนรับกลับ ${user.penName}`
+          );
+        }
+
         modal.close("success");
         if (typeof onSuccess === "function") onSuccess(user);
       } catch (error) {
@@ -253,7 +266,9 @@ export function openAuthModal({ mode = "login", message = "", onSuccess = null }
         el(
           "p",
           { class: "auth-modal__hint" },
-          "การสมัครถือว่าคุณยอมรับว่าจะไม่โพสต์เนื้อหาที่ผิดกฎหมายหรือละเมิดสิทธิ์ผู้อื่น"
+          auth.isFirebase
+            ? "หลังสมัคร ระบบจะส่งอีเมลยืนยันตัวตนไปที่อีเมลของคุณ กรุณาตรวจสอบกล่องจดหมายและโฟลเดอร์สแปม · การสมัครถือว่าคุณยอมรับว่าจะไม่โพสต์เนื้อหาที่ผิดกฎหมายหรือละเมิดสิทธิ์ผู้อื่น"
+            : "การสมัครถือว่าคุณยอมรับว่าจะไม่โพสต์เนื้อหาที่ผิดกฎหมายหรือละเมิดสิทธิ์ผู้อื่น"
         )
       );
     }

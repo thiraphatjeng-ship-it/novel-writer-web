@@ -1,12 +1,21 @@
 /**
  * firestore/engagement-store.js — ถูกใจ / ติดตาม / ยอดเข้าชม บน Firestore
+ *
+ * หมายเหตุ: ตัวนับ viewCount/likeCount/commentCount ถูกเขียนเป็น "ค่าจริง"
+ * (ไม่ใช้ FieldValue.increment) เพราะ Firestore Rules ตรวจค่าที่เปลี่ยนได้ทีละ ±1
+ * จาก request.resource.data ได้เท่านั้น
  */
 
 import { getFirebase } from "../../firebase/firebase-client.js";
+import { StorageError } from "../../store/storage-adapter.js";
 
 async function core() {
   const fb = await getFirebase();
   return { db: fb.db, fs: fb.firestoreModule };
+}
+
+function readCount(snapshot, field) {
+  return Math.max(0, Number(snapshot.data()?.[field]) || 0);
 }
 
 export const firestoreEngagementStore = {
@@ -20,13 +29,24 @@ export const firestoreEngagementStore = {
   async toggleLike(uidValue, novelId) {
     if (!uidValue) throw new Error("กรุณาเข้าสู่ระบบก่อนกดถูกใจ");
     const { db, fs } = await core();
+    const novelRef = fs.doc(db, "novels", novelId);
     const likeRef = fs.doc(db, "novels", novelId, "likes", uidValue);
-    const snapshot = await fs.getDoc(likeRef);
+
+    const [novelSnapshot, likeSnapshot] = await Promise.all([
+      fs.getDoc(novelRef),
+      fs.getDoc(likeRef),
+    ]);
+    if (!novelSnapshot.exists()) {
+      throw new StorageError("ไม่พบนิยายที่ต้องการกดถูกใจ", { code: "NOT_FOUND" });
+    }
+
+    const liked = !likeSnapshot.exists();
+    const nextLikeCount = Math.max(0, readCount(novelSnapshot, "likeCount") + (liked ? 1 : -1));
+
     const batch = fs.writeBatch(db);
-    const liked = !snapshot.exists();
     if (liked) batch.set(likeRef, { createdAt: Date.now() });
     else batch.delete(likeRef);
-    batch.update(fs.doc(db, "novels", novelId), { likeCount: fs.increment(liked ? 1 : -1) });
+    batch.update(novelRef, { likeCount: nextLikeCount });
     await batch.commit();
     return liked;
   },
@@ -76,6 +96,10 @@ export const firestoreEngagementStore = {
 
   async recordView(novelId) {
     const { db, fs } = await core();
-    await fs.updateDoc(fs.doc(db, "novels", novelId), { viewCount: fs.increment(1) });
+    const novelRef = fs.doc(db, "novels", novelId);
+    const snapshot = await fs.getDoc(novelRef);
+    if (!snapshot.exists()) return;
+    const nextViewCount = readCount(snapshot, "viewCount") + 1;
+    await fs.updateDoc(novelRef, { viewCount: nextViewCount });
   },
 };

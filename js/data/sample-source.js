@@ -7,6 +7,7 @@
 
 import { normalizeNovel, normalizeChapter } from "../store/schema.js";
 import { StorageError } from "../store/storage-adapter.js";
+import { SAMPLE_OWNER_EMAIL } from "../config/firebase-config.js";
 
 const CATALOG_PATH = "data/novels.json";
 const CONTENT_DIR = "data/novel-content";
@@ -39,6 +40,11 @@ function mapNovel(item, fallbackAuthor) {
     ...item,
     source: "sample",
     visibility: "public",
+    // นิยายตัวอย่างเป็นไฟล์อ่านอย่างเดียว จึงยังไม่มี UID เจ้าของจริง
+    // เมื่อเจ้าของอีเมล SAMPLE_OWNER_EMAIL ล็อกอิน ระบบจะคัดลอกขึ้น Firestore
+    // พร้อม authorId เป็น UID ของบัญชีนั้น (ดู sample-seed.js)
+    authorId: "sample",
+    authorEmail: SAMPLE_OWNER_EMAIL,
     ownerId: "sample",
     authorName: item.authorName || fallbackAuthor || "Novelist Official",
     coverThumb: item.coverThumb || item.cover || "",

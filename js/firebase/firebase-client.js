@@ -36,10 +36,22 @@ async function init() {
     db = firestoreModule.getFirestore(app);
   }
 
+  // Analytics เป็นทางเลือก: ถ้าเบราว์เซอร์/โดเมนไม่รองรับจะไม่ทำให้แอปหยุดทำงาน
+  let analytics = null;
+  if (firebaseConfig.measurementId) {
+    try {
+      const analyticsModule = await import(`${BASE}/firebase-analytics.js`);
+      analytics = analyticsModule.getAnalytics(app);
+    } catch (error) {
+      console.warn("[Novelist] เปิด Firebase Analytics ไม่สำเร็จ (ไม่กระทบการใช้งานหลัก)", error);
+    }
+  }
+
   return {
     app,
     auth,
     db,
+    analytics,
     authModule,
     firestoreModule,
   };

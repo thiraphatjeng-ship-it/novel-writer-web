@@ -113,9 +113,15 @@ export function createNovelRecord(input = {}) {
   const genre = text(input.genre);
   const source = ["sample", "local", "cloud"].includes(input.source) ? input.source : "local";
   const visibility = input.visibility === "public" ? "public" : "private";
+  // authorId คือ UID ของเจ้าของเรื่อง (ฟิลด์หลักที่ Firestore Rules ใช้ตรวจสิทธิ์)
+  // ownerId เก็บไว้เพื่อความเข้ากันได้กับข้อมูลเวอร์ชันก่อนหน้า
+  const authorId = text(input.authorId) || text(input.ownerId);
+  const ownerId = text(input.ownerId) || authorId;
   return {
     id: typeof input.id === "string" && input.id ? input.id : "",
-    ownerId: text(input.ownerId),
+    authorId,
+    authorEmail: text(input.authorEmail).toLowerCase(),
+    ownerId,
     authorName: text(input.authorName),
     title: title || "นิยายเรื่องใหม่",
     synopsis: text(input.synopsis),

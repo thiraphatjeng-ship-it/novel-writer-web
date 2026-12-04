@@ -12,14 +12,30 @@ import { repository } from "../store/repository.js";
 import { sampleSource } from "../data/sample-source.js";
 import { auth } from "../auth/auth-service.js";
 import { StorageError } from "../store/storage-adapter.js";
+import { toast } from "../components/toast.js";
 
 let cloudStorePromise = null;
+let cloudWarningShown = false;
 
 async function cloudStore() {
   if (!cloudStorePromise) {
     cloudStorePromise = import("../data/firestore/novel-store.js").then((module) => module.firestoreNovelStore);
   }
   return cloudStorePromise;
+}
+
+/**
+ * รายงานปัญหา Firestore ครั้งเดียวต่อการเปิดหน้า
+ * เพื่อไม่ให้ผู้ใช้เห็น toast ซ้ำทุกครั้งที่เปลี่ยนหน้า แต่ยังรู้ว่าข้อมูลออนไลน์ใช้ไม่ได้
+ */
+function warnCloudFailure(message, error) {
+  console.warn(message, error);
+  if (cloudWarningShown) return;
+  cloudWarningShown = true;
+  toast(
+    "เชื่อมต่อ Firestore ไม่ได้ — เว็บยังอ่านนิยายตัวอย่างได้ แต่การบันทึกออนไลน์จะไม่ทำงาน ตรวจสอบว่าได้สร้างฐานข้อมูลและ Publish Rules แล้ว",
+    { type: "warning", duration: 10000 }
+  );
 }
 
 class NovelService {
@@ -33,6 +49,19 @@ class NovelService {
   async getNovel(novelId) {
     if (!novelId) return null;
 
+    // โหมด Firebase: ให้เวอร์ชันบน Firestore มาก่อนเสมอ
+    // เพื่อให้นิยายตั้งต้นที่เจ้าของอ้างสิทธิ์แล้วแก้ไขได้
+    // (และตรงกับลำดับความสำคัญของ listHome: cloud > local > sample)
+    if (this.cloudEnabled) {
+      try {
+        const store = await cloudStore();
+        const cloud = await store.getNovel(novelId);
+        if (cloud) return cloud;
+      } catch (error) {
+        warnCloudFailure("[Novelist] โหลดนิยายจาก Firestore ไม่สำเร็จ", error);
+      }
+    }
+
     const local = repository.getNovel(novelId);
     if (local) return local;
 
@@ -43,45 +72,39 @@ class NovelService {
       console.warn("[Novelist] โหลดนิยายตัวอย่างไม่สำเร็จ", error);
     }
 
-    if (this.cloudEnabled) {
-      try {
-        const store = await cloudStore();
-        return await store.getNovel(novelId);
-      } catch (error) {
-        console.warn("[Novelist] โหลดนิยายจาก Firestore ไม่สำเร็จ", error);
-      }
-    }
     return null;
   }
 
   /** รวมนิยายสาธารณะจากทุกแหล่ง (หน้าหลักใช้ชุดนี้) */
   async listHome({ search = "", genre = "all", sort = "updated" } = {}) {
-    const collected = [];
-
-    try {
-      const samples = await sampleSource.list();
-      collected.push(...samples);
-    } catch (error) {
-      console.warn("[Novelist] โหลดคลังนิยายตัวอย่างไม่สำเร็จ", error);
-    }
-
-    collected.push(...repository.novels.filter((novel) => novel.visibility === "public"));
+    // ลำดับความสำคัญเมื่อ ID ซ้ำ: cloud > local > sample
+    // เพื่อให้เวอร์ชันที่เจ้าของแก้ไขบน Firestore แทนที่ไฟล์ตัวอย่าง
+    const unique = new Map();
+    const add = (list) => {
+      for (const novel of list) {
+        if (!novel || !novel.id || unique.has(novel.id)) continue;
+        unique.set(novel.id, novel);
+      }
+    };
 
     if (this.cloudEnabled) {
       try {
         const store = await cloudStore();
         const cloudNovels = await store.listPublic();
-        collected.push(...cloudNovels.filter((novel) => novel.visibility === "public"));
+        add(cloudNovels.filter((novel) => novel.visibility === "public"));
       } catch (error) {
-        console.warn("[Novelist] โหลดนิยายสาธารณะจาก Firestore ไม่สำเร็จ", error);
+        warnCloudFailure("[Novelist] โหลดนิยายสาธารณะจาก Firestore ไม่สำเร็จ", error);
       }
     }
 
-    const unique = new Map();
-    for (const novel of collected) {
-      if (!novel || !novel.id) continue;
-      if (!unique.has(novel.id)) unique.set(novel.id, novel);
+    add(repository.novels.filter((novel) => novel.visibility === "public"));
+
+    try {
+      add(await sampleSource.list());
+    } catch (error) {
+      console.warn("[Novelist] โหลดคลังนิยายตัวอย่างไม่สำเร็จ", error);
     }
+
     return repository.filterNovels([...unique.values()], { search, genre, sort });
   }
 
@@ -95,7 +118,7 @@ class NovelService {
         const cloudNovels = await store.listMine(uidValue);
         list.push(...cloudNovels);
       } catch (error) {
-        console.warn("[Novelist] โหลดนิยายของฉันจาก Firestore ไม่สำเร็จ", error);
+        warnCloudFailure("[Novelist] โหลดนิยายของฉันจาก Firestore ไม่สำเร็จ", error);
       }
     }
     return repository.filterNovels(list, options);
@@ -123,10 +146,16 @@ class NovelService {
 
   /* -------------------------------- สิทธิ์ -------------------------------- */
 
+  /** UID เจ้าของเรื่อง (รองรับทั้ง authorId ใหม่และ ownerId เดิม) */
+  authorIdOf(novel) {
+    return String(novel?.authorId || novel?.ownerId || "");
+  }
+
   isOwner(novel) {
     if (!novel || !auth.user) return false;
     if (novel.source === "sample") return false;
-    return Boolean(novel.ownerId) && novel.ownerId === auth.user.uid;
+    const authorId = this.authorIdOf(novel);
+    return Boolean(authorId) && authorId === auth.user.uid;
   }
 
   /** ตรวจสิทธิ์ก่อนเขียน แล้วโยน error ภาษาไทยที่นำไปแสดงได้ทันที */
@@ -145,6 +174,8 @@ class NovelService {
     if (!auth.user) throw new StorageError("กรุณาเข้าสู่ระบบก่อนสร้างนิยาย", { code: "AUTH_REQUIRED" });
     const payload = {
       ...data,
+      authorId: auth.user.uid,
+      authorEmail: auth.user.email || "",
       ownerId: auth.user.uid,
       authorName: data.authorName || auth.displayName,
     };
@@ -250,6 +281,7 @@ class NovelService {
       return store.importNovels(payload, {
         uidValue: auth.user.uid,
         authorName: auth.displayName,
+        authorEmail: auth.user.email || "",
         mode,
         onProgress,
       });
@@ -258,7 +290,33 @@ class NovelService {
       mode,
       ownerId: auth.user.uid,
       authorName: auth.displayName,
+      authorEmail: auth.user.email || "",
     });
+  }
+
+  /**
+   * ติดตั้ง/อ้างสิทธิ์ "นิยายตั้งต้น" ให้บัญชีเจ้าของ (SAMPLE_OWNER_EMAIL)
+   * ทำงานครั้งแรกที่เจ้าของล็อกอินในโหมด Firebase เท่านั้น
+   * - ถ้ายังไม่มีเอกสารบน Firestore จะคัดลอกเรื่อง + ทุกตอน + เนื้อหาขึ้นไป
+   * - ถ้ามีอยู่แล้วแต่ยังเป็น authorId "sample" จะเปลี่ยนเจ้าของเป็น UID นี้
+   * - ถ้ามีเจ้าของคนอื่นอยู่แล้วจะไม่แตะต้อง
+   */
+  async ensureSampleOwnership() {
+    if (!this.cloudEnabled || !auth.user || !auth.isSeedOwner) {
+      return { changed: 0, skipped: true };
+    }
+    try {
+      const { claimSampleNovelsForOwner } = await import("../data/firestore/sample-seed.js");
+      const result = await claimSampleNovelsForOwner({
+        uid: auth.user.uid,
+        email: auth.user.email || "",
+        authorName: auth.displayName,
+      });
+      return result;
+    } catch (error) {
+      console.warn("[Novelist] ติดตั้งนิยายตั้งต้นเข้าบัญชีไม่สำเร็จ", error);
+      return { changed: 0, skipped: true, error };
+    }
   }
 }
 
