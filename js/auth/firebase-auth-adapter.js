@@ -22,9 +22,11 @@ export class FirebaseAuthAdapter {
       const timer = setTimeout(() => {
         if (settled) return;
         settled = true;
+        // ถ้าสถานะล็อกอินตอบช้า ให้เริ่มแอปในฐานะผู้เยี่ยมชมก่อน
+        // เมื่อ Firebase ตอบกลับภายหลัง ระบบจะอัปเดตสถานะเองผ่าน onChange
         console.warn("[Novelist] รอผล Firebase Auth นานเกินไป จะเริ่มแบบยังไม่ล็อกอิน");
         resolve(this.current);
-      }, 12000);
+      }, 5000);
 
       this.unsubscribe = onAuthStateChanged(
         this.fb.auth,
