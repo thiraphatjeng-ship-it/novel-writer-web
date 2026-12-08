@@ -9,7 +9,8 @@ import { NOVEL_STATUS, CHAPTER_STATUS, VISIBILITY } from "../store/schema.js";
 import { auth } from "../auth/auth-service.js";
 import { novelService } from "../services/novel-service.js";
 import { openModal, confirmDialog } from "../components/modal.js";
-import { toastSuccess, toastError, toastWarning } from "../components/toast.js";
+import { toastSuccess, toastWarning } from "../components/toast.js";
+import { toastFirestoreError } from "../utils/firestore-help.js";
 import { openAuthModal } from "../components/auth-modal.js";
 import { openNovelForm } from "./novel-form.js";
 
@@ -399,7 +400,7 @@ export async function chaptersView({ params, router }) {
       await reload();
       toastSuccess(nextStatus === "published" ? "เผยแพร่ตอนนี้แล้ว" : "เปลี่ยนกลับเป็นแบบร่างแล้ว");
     } catch (error) {
-      toastError(error?.message || "เปลี่ยนสถานะไม่สำเร็จ");
+      toastFirestoreError(error, "เปลี่ยนสถานะไม่สำเร็จ");
     }
   }
 
@@ -461,7 +462,7 @@ export async function chaptersView({ params, router }) {
               toastSuccess("สร้างตอนใหม่แล้ว เริ่มเขียนได้เลย");
               router.navigate(`/novel/${novel.id}/write/${chapter.id}`);
             } catch (error) {
-              toastError(error?.message || "สร้างตอนไม่สำเร็จ");
+              toastFirestoreError(error, "สร้างตอนไม่สำเร็จ");
               return false;
             }
           },
@@ -491,7 +492,7 @@ export async function chaptersView({ params, router }) {
               await reload();
               toastSuccess("เปลี่ยนชื่อตอนแล้ว");
             } catch (error) {
-              toastError(error?.message || "เปลี่ยนชื่อไม่สำเร็จ");
+              toastFirestoreError(error, "เปลี่ยนชื่อไม่สำเร็จ");
               return false;
             }
           },
@@ -513,7 +514,7 @@ export async function chaptersView({ params, router }) {
       await reload();
       toastSuccess("ลบตอนเรียบร้อยแล้ว");
     } catch (error) {
-      toastError(error?.message || "ลบตอนไม่สำเร็จ");
+      toastFirestoreError(error, "ลบตอนไม่สำเร็จ");
     }
   }
 
@@ -522,7 +523,7 @@ export async function chaptersView({ params, router }) {
       await novelService.moveChapter(novel, chapter.id, direction);
       await reload();
     } catch (error) {
-      toastError(error?.message || "จัดลำดับไม่สำเร็จ");
+      toastFirestoreError(error, "จัดลำดับไม่สำเร็จ");
     }
   }
 
@@ -536,7 +537,7 @@ export async function chaptersView({ params, router }) {
       await reload();
       toastSuccess("จัดลำดับตอนใหม่แล้ว");
     } catch (error) {
-      toastError(error?.message || "จัดลำดับไม่สำเร็จ");
+      toastFirestoreError(error, "จัดลำดับไม่สำเร็จ");
     }
   }
 

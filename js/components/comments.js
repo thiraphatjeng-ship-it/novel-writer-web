@@ -7,7 +7,8 @@ import { auth } from "../auth/auth-service.js";
 import { engagement } from "../services/engagement-service.js";
 import { novelService } from "../services/novel-service.js";
 import { confirmDialog } from "./modal.js";
-import { toast, toastSuccess, toastError } from "./toast.js";
+import { toastSuccess } from "./toast.js";
+import { toastFirestoreError } from "../utils/firestore-help.js";
 
 /**
  * @param {object} options
@@ -103,7 +104,7 @@ export function createCommentSection({
         toastSuccess("ส่งความคิดเห็นแล้ว");
         await loadList();
       } catch (error) {
-        toastError(error?.message || "ส่งความคิดเห็นไม่สำเร็จ");
+        toastFirestoreError(error, "ส่งความคิดเห็นไม่สำเร็จ");
       } finally {
         busy = false;
         submit.disabled = false;
@@ -199,7 +200,7 @@ export function createCommentSection({
       toastSuccess("ลบความคิดเห็นแล้ว");
       await loadList();
     } catch (error) {
-      toastError(error?.message || "ลบความคิดเห็นไม่สำเร็จ");
+      toastFirestoreError(error, "ลบความคิดเห็นไม่สำเร็จ");
     }
   }
 

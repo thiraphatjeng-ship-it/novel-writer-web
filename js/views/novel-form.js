@@ -9,6 +9,7 @@ import { novelService } from "../services/novel-service.js";
 import { openModal } from "../components/modal.js";
 import { createCoverPicker } from "../components/cover-picker.js";
 import { toast, toastSuccess, toastError } from "../components/toast.js";
+import { toastFirestoreError } from "../utils/firestore-help.js";
 
 export function openNovelForm({ novel = null, router, onDone = null, onCreated = null } = {}) {
   if (!auth.user) {
@@ -156,7 +157,7 @@ export function openNovelForm({ novel = null, router, onDone = null, onCreated =
             }
           } catch (error) {
             console.error(error);
-            toastError(error?.message || "บันทึกข้อมูลไม่สำเร็จ");
+            toastFirestoreError(error, "บันทึกข้อมูลไม่สำเร็จ");
             return false;
           }
         },

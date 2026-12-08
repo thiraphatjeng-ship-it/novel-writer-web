@@ -12,7 +12,7 @@ import { repository } from "../store/repository.js";
 import { sampleSource } from "../data/sample-source.js";
 import { auth } from "../auth/auth-service.js";
 import { StorageError } from "../store/storage-adapter.js";
-import { toast } from "../components/toast.js";
+import { toastFirestoreError } from "../utils/firestore-help.js";
 
 let cloudStorePromise = null;
 let cloudWarningShown = false;
@@ -32,9 +32,9 @@ function warnCloudFailure(message, error) {
   console.warn(message, error);
   if (cloudWarningShown) return;
   cloudWarningShown = true;
-  toast(
-    "เชื่อมต่อ Firestore ไม่ได้ — เว็บยังอ่านนิยายตัวอย่างได้ แต่การบันทึกออนไลน์จะไม่ทำงาน ตรวจสอบว่าได้สร้างฐานข้อมูลและ Publish Rules แล้ว",
-    { type: "warning", duration: 10000 }
+  toastFirestoreError(
+    error,
+    "เชื่อมต่อ Firestore ไม่ได้ — เว็บยังอ่านนิยายตัวอย่างได้ แต่การบันทึกออนไลน์จะไม่ทำงาน"
   );
 }
 

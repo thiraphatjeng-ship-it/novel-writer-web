@@ -10,7 +10,8 @@ import { engagement } from "../services/engagement-service.js";
 import { auth } from "../auth/auth-service.js";
 import { settings, THEME_LABELS, THEMES } from "../services/settings-service.js";
 import { createCommentSection } from "../components/comments.js";
-import { toast, toastError } from "../components/toast.js";
+import { toast } from "../components/toast.js";
+import { toastFirestoreError } from "../utils/firestore-help.js";
 
 export async function readerView({ params, router }) {
   const novel = await novelService.getNovel(params.novelId);
@@ -225,7 +226,7 @@ export async function readerView({ params, router }) {
         duration: 1800,
       });
     } catch (error) {
-      toastError(error?.message || "กดถูกใจไม่สำเร็จ");
+      toastFirestoreError(error, "กดถูกใจไม่สำเร็จ");
     }
   });
 
@@ -249,7 +250,7 @@ export async function readerView({ params, router }) {
         duration: 1900,
       });
     } catch (error) {
-      toastError(error?.message || "ติดตามนิยายไม่สำเร็จ");
+      toastFirestoreError(error, "ติดตามนิยายไม่สำเร็จ");
     }
   });
 

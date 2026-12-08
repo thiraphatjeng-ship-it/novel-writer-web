@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="th" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="description" content="คู่มือแก้ไขปัญหา Firestore ปฏิเสธการเข้าถึงของ Novelist" />
+    <meta name="theme-color" content="#f5f6fb" />
+    <title>แก้ไขปัญหา Firestore · Novelist</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Noto+Serif+Thai:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+    <style>
+      .help-wrap {
+        width: min(880px, calc(100vw - 32px));
+        margin: 0 auto;
+        padding: 40px 0 64px;
+      }
+      .help-card {
+        padding: 24px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+      }
+      .help-card + .help-card {
+        margin-top: 18px;
+      }
+      .help-steps {
+        margin: 14px 0 0;
+        padding-left: 22px;
+        line-height: 1.75;
+      }
+      .help-steps li + li {
+        margin-top: 10px;
+      }
+      .help-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 18px;
+      }
+      .help-code {
+        margin: 16px 0 0;
+        padding: 14px;
+        max-height: 320px;
+        overflow: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-sm);
+        background: var(--surface-2);
+        color: var(--text);
+        font-size: 0.78rem;
+        line-height: 1.55;
+        white-space: pre;
+        tab-size: 2;
+      }
+      .help-note {
+        margin-top: 12px;
+        padding: 12px 14px;
+        border-radius: var(--radius-sm);
+        background: var(--warning-soft);
+        color: var(--text);
+      }
+      .help-copy-state {
+        font-size: var(--fs-xs);
+        color: var(--success);
+      }
+      .help-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 8px;
+        color: var(--accent);
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
+
+    <header class="app-header">
+      <div class="app-header__inner">
+        <a class="brand" href="./" aria-label="Novelist กลับหน้าหลัก">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
+              <path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H20v3H6.5A2.5 2.5 0 0 1 4 20.5z" />
+            </svg>
+          </span>
+          <span class="brand__text">
+            <strong>Novelist</strong>
+            <small>อ่าน เขียน แชร์นิยาย</small>
+          </span>
+        </a>
+      </div>
+    </header>
+
+    <main id="main" class="app-main" tabindex="-1">
+      <div class="help-wrap">
+        <div class="page-head">
+          <div class="page-head__titles">
+            <h1>แก้ไขปัญหา Firestore ปฏิเสธการเข้าถึง</h1>
+            <p>เว็บยังอ่านนิยายตัวอย่างได้ แต่การสร้าง/แก้นิยายออนไลน์จะใช้ได้หลัง Publish กฎความปลอดภัยแล้วเท่านั้น</p>
+          </div>
+        </div>
+
+        <section id="rules" class="help-card" aria-labelledby="rules-title">
+          <h2 id="rules-title">1) Publish Firestore Rules</h2>
+          <ol class="help-steps">
+            <li>เปิด <a href="https://console.firebase.google.com/project/novelist-24d10/firestore/rules" target="_blank" rel="noopener noreferrer">Firebase Console → Firestore → Rules</a> แล้วเข้าสู่ระบบด้วยบัญชีเจ้าของโปรเจกต์</li>
+            <li>กดปุ่ม <strong>คัดลอก Rules</strong> ด้านล่าง</li>
+            <li>วางแทนเนื้อหาเดิมในช่อง Rules ทั้งหมด</li>
+            <li>กด <strong>Publish</strong> แล้วรอประมาณ 1 นาที</li>
+            <li>กลับไปที่ Novelist แล้วรีเฟรชหน้าเว็บ</li>
+          </ol>
+
+          <div class="help-actions">
+            <button id="copy-rules" class="btn btn--primary" type="button">คัดลอก Rules</button>
+            <button id="select-rules" class="btn btn--ghost" type="button">เลือกข้อความทั้งหมด</button>
+            <a class="btn btn--soft" href="https://console.firebase.google.com/project/novelist-24d10/firestore/rules" target="_blank" rel="noopener noreferrer">เปิดหน้า Rules</a>
+            <span id="copy-state" class="help-copy-state" role="status" aria-live="polite"></span>
+          </div>
+
+          <p class="help-note">
+            ไฟล์ต้นทางในโปรเจกต์คือ <code>firestore.rules</code> — หากแก้ไขไฟล์นั้นแล้ว ให้คัดลอกเวอร์ชันล่าสุดจากไฟล์จริงอีกครั้ง
+          </p>
+
+          <pre id="rules-preview" class="help-code" aria-label="เนื้อหา firestore.rules">กำลังโหลดไฟล์ firestore.rules…</pre>
+        </section>
+
+        <section id="indexes" class="help-card" aria-labelledby="indexes-title">
+          <h2 id="indexes-title">2) สร้าง Index (ถ้า Console แจ้ง)</h2>
+          <p>หากมีข้อความ <em>“requires an index”</em> ให้เปิดหน้า Indexes แล้วสร้าง index ตามที่ Console แจ้ง หรือนำเข้าไฟล์ <code>firestore.indexes.json</code></p>
+          <div class="help-actions">
+            <a class="btn btn--soft" href="https://console.firebase.google.com/project/novelist-24d10/firestore/indexes" target="_blank" rel="noopener noreferrer">เปิดหน้า Indexes</a>
+          </div>
+          <p class="help-note">Index ที่โปรเจกต์นี้ใช้: <code>novels (visibility ASC, updatedAt DESC)</code> และ <code>comments (chapterKey ASC, createdAt DESC)</code></p>
+        </section>
+
+        <section class="help-card" aria-labelledby="after-title">
+          <h2 id="after-title">3) ตรวจสอบหลัง Publish</h2>
+          <ol class="help-steps">
+            <li>เข้าสู่ระบบ Novelist อีกครั้ง</li>
+            <li>ลองสร้างนิยายเรื่องใหม่</li>
+            <li>เปิด Firebase Console → Firestore → Data ตรวจสอบว่า collection <code>novels</code> มีเอกสารใหม่</li>
+            <li>หากยังไม่ได้ ให้ตรวจสอบว่าได้ Publish Rules แล้วจริง และบัญชีที่ใช้มีสิทธิ์ในโปรเจกต์</li>
+          </ol>
+          <a class="help-back" href="./">← กลับไปที่ Novelist</a>
+        </section>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <p>Novelist — คู่มือแก้ไขการเชื่อมต่อ Firebase</p>
+      <p class="app-footer__meta">โปรเจกต์ novelist-24d10</p>
+    </footer>
+
+    <script>
+      (function () {
+        var preview = document.getElementById("rules-preview");
+        var copyButton = document.getElementById("copy-rules");
+        var selectButton = document.getElementById("select-rules");
+        var copyState = document.getElementById("copy-state");
+        var rulesText = "";
+
+        function setState(text, isError) {
+          copyState.textContent = text;
+          copyState.style.color = isError ? "var(--danger)" : "var(--success)";
+        }
+
+        function fallbackCopy(text) {
+          var area = document.createElement("textarea");
+          area.value = text;
+          area.setAttribute("readonly", "readonly");
+          area.style.position = "fixed";
+          area.style.opacity = "0";
+          document.body.appendChild(area);
+          area.select();
+          var ok = false;
+          try {
+            ok = document.execCommand("copy");
+          } catch (error) {
+            ok = false;
+          }
+          area.remove();
+          return ok;
+        }
+
+        fetch("firestore.rules", { cache: "no-store" })
+          .then(function (response) {
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            return response.text();
+          })
+          .then(function (text) {
+            rulesText = text;
+            preview.textContent = text;
+          })
+          .catch(function (error) {
+            preview.textContent =
+              "โหลดไฟล์ firestore.rules ไม่ได้ (" +
+              (error && error.message ? error.message : "ไม่ทราบสาเหตุ") +
+              ")\nเปิดไฟล์ firestore.rules จากโปรเจกต์แล้วคัดลอกด้วยตนเองได้เลย";
+            copyButton.disabled = true;
+            setState("โหลด Rules ไม่สำเร็จ", true);
+          });
+
+        selectButton.addEventListener("click", function () {
+          if (!rulesText) return;
+          var range = document.createRange();
+          range.selectNodeContents(preview);
+          var selection = window.getSelection();
+          selection.removeAllRanges();
+          selection.addRange(range);
+          setState("เลือกข้อความแล้ว — กด Ctrl+C (Windows) หรือ Cmd+C (Mac)");
+        });
+
+        copyButton.addEventListener("click", function () {
+          if (!rulesText) return;
+          var done = function (ok) {
+            if (ok) {
+              setState("คัดลอก Rules แล้ว — วางในหน้า Firebase Console ได้เลย");
+              copyButton.textContent = "คัดลอกแล้ว ✓";
+              setTimeout(function () {
+                copyButton.textContent = "คัดลอก Rules";
+              }, 2500);
+            } else {
+              setState("คัดลอกอัตโนมัติไม่ได้ กรุณาเลือกข้อความในกล่องด้านล่างแล้วกด Ctrl+C", true);
+            }
+          };
+
+          if (navigator.clipboard && window.isSecureContext) {
+            navigator.clipboard.writeText(rulesText).then(function () {
+              done(true);
+            }).catch(function () {
+              done(fallbackCopy(rulesText));
+            });
+          } else {
+            done(fallbackCopy(rulesText));
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

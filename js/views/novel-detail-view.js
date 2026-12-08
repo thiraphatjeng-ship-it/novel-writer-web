@@ -10,7 +10,8 @@ import { engagement } from "../services/engagement-service.js";
 import { auth } from "../auth/auth-service.js";
 import { createCommentSection } from "../components/comments.js";
 import { openNovelForm } from "./novel-form.js";
-import { toast, toastSuccess, toastError } from "../components/toast.js";
+import { toast, toastSuccess } from "../components/toast.js";
+import { toastFirestoreError } from "../utils/firestore-help.js";
 
 const SOURCE_LABEL = {
   sample: "นิยายตัวอย่าง",
@@ -278,7 +279,7 @@ export async function novelDetailView({ params, router }) {
         duration: 1800,
       });
     } catch (error) {
-      toastError(error?.message || "กดถูกใจไม่สำเร็จ");
+      toastFirestoreError(error, "กดถูกใจไม่สำเร็จ");
     }
   });
 
@@ -302,7 +303,7 @@ export async function novelDetailView({ params, router }) {
         duration: 1900,
       });
     } catch (error) {
-      toastError(error?.message || "ติดตามนิยายไม่สำเร็จ");
+      toastFirestoreError(error, "ติดตามนิยายไม่สำเร็จ");
     }
   });
 

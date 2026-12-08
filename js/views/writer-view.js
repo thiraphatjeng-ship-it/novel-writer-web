@@ -11,7 +11,8 @@ import { novelService } from "../services/novel-service.js";
 import { auth } from "../auth/auth-service.js";
 import { AutosaveService } from "../services/autosave-service.js";
 import { openAuthModal } from "../components/auth-modal.js";
-import { toast, toastSuccess, toastError } from "../components/toast.js";
+import { toast, toastSuccess } from "../components/toast.js";
+import { toastFirestoreError } from "../utils/firestore-help.js";
 
 export async function writerView({ params, router }) {
   const novel = await novelService.getNovel(params.novelId);
@@ -250,7 +251,7 @@ export async function writerView({ params, router }) {
       await novelService.updateChapter(novel, chapter.id, { title: value });
       savedAt = Date.now();
     } catch (error) {
-      toastError(error?.message || "บันทึกชื่อตอนไม่สำเร็จ");
+      toastFirestoreError(error, "บันทึกชื่อตอนไม่สำเร็จ");
     }
   }, 600);
 
@@ -330,7 +331,7 @@ export async function writerView({ params, router }) {
       updateStatusLabel();
       toastSuccess(next === "published" ? "เผยแพร่ตอนนี้แล้ว" : "เปลี่ยนกลับเป็นแบบร่างแล้ว");
     } catch (error) {
-      toastError(error?.message || "เปลี่ยนสถานะไม่สำเร็จ");
+      toastFirestoreError(error, "เปลี่ยนสถานะไม่สำเร็จ");
     }
   }
 
@@ -344,7 +345,7 @@ export async function writerView({ params, router }) {
       }
       toastSuccess("บันทึกตอนนี้เรียบร้อยแล้ว");
     } catch (error) {
-      toastError(error?.message || "บันทึกไม่สำเร็จ กรุณาลองใหม่");
+      toastFirestoreError(error, "บันทึกไม่สำเร็จ กรุณาลองใหม่");
     }
   }
 

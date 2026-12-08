@@ -611,9 +611,31 @@
   color: var(--accent);
 }
 
+.toast__body {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+  gap: 6px;
+}
+
 .toast__text {
   flex: 1;
   line-height: 1.45;
+}
+
+.toast__action {
+  align-self: flex-start;
+  color: var(--accent);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-word;
+}
+
+.toast__action:hover {
+  color: var(--text);
 }
 
 .toast__close {

@@ -14,6 +14,7 @@ import { openNovelForm } from "./novel-form.js";
 import { openAuthModal } from "../components/auth-modal.js";
 import { openModal, confirmDialog } from "../components/modal.js";
 import { toast, toastSuccess, toastError } from "../components/toast.js";
+import { toastFirestoreError } from "../utils/firestore-help.js";
 
 export async function studioView({ router, query }) {
   if (!auth.user) {
@@ -377,7 +378,7 @@ export async function studioView({ router, query }) {
                 toastSuccess("เลิกติดตามนิยายแล้ว");
                 loadBookmarks();
               } catch (error) {
-                toastError(error?.message || "เลิกติดตามไม่สำเร็จ");
+                toastFirestoreError(error, "เลิกติดตามไม่สำเร็จ");
               }
             },
           }
@@ -393,7 +394,7 @@ export async function studioView({ router, query }) {
       toastSuccess(next === "public" ? "เผยแพร่บนหน้าหลักแล้ว" : "ซ่อนนิยายจากหน้าหลักแล้ว");
       await loadOwn();
     } catch (error) {
-      toastError(error?.message || "เปลี่ยนการมองเห็นไม่สำเร็จ");
+      toastFirestoreError(error, "เปลี่ยนการมองเห็นไม่สำเร็จ");
     }
   }
 
@@ -410,7 +411,7 @@ export async function studioView({ router, query }) {
       toastSuccess("ลบนิยายเรียบร้อยแล้ว");
       await loadOwn();
     } catch (error) {
-      toastError(error?.message || "ลบนิยายไม่สำเร็จ");
+      toastFirestoreError(error, "ลบนิยายไม่สำเร็จ");
     }
   }
 
@@ -420,7 +421,7 @@ export async function studioView({ router, query }) {
       toastSuccess(`สำรองข้อมูลแล้ว ${payload.novels.length} เรื่อง`);
     } catch (error) {
       console.error(error);
-      toastError(error?.message || "สำรองข้อมูลไม่สำเร็จ");
+      toastFirestoreError(error, "สำรองข้อมูลไม่สำเร็จ");
     }
   }
 
@@ -447,7 +448,7 @@ export async function studioView({ router, query }) {
       openSeedModal(payload);
     } catch (error) {
       console.error(error);
-      toastError(error?.message || "โหลดนิยายตั้งต้นไม่สำเร็จ", { duration: 6000 });
+      toastFirestoreError(error, "โหลดนิยายตั้งต้นไม่สำเร็จ");
     } finally {
       button.dataset.loading = "false";
       button.disabled = false;
@@ -515,7 +516,7 @@ export async function studioView({ router, query }) {
               await refresh();
             } catch (error) {
               console.error(error);
-              toastError(error?.message || "นำเข้านิยายตั้งต้นไม่สำเร็จ", { duration: 6000 });
+              toastFirestoreError(error, "นำเข้านิยายตั้งต้นไม่สำเร็จ");
               return false;
             }
           },
@@ -572,7 +573,7 @@ export async function studioView({ router, query }) {
               toastSuccess(`นำเข้าสำเร็จ ${result.novels} เรื่อง · ${result.chapters} ตอน`);
               await refresh();
             } catch (error) {
-              toastError(error?.message || "นำเข้าข้อมูลไม่สำเร็จ");
+              toastFirestoreError(error, "นำเข้าข้อมูลไม่สำเร็จ");
               return false;
             }
           },

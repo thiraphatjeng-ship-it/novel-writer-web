@@ -131,6 +131,9 @@ export const SAMPLE_OWNER_EMAIL = "thiraphatsawatchai@gmail.com";
 3. คัดลอกทั้งหมดไปวางแทนของเดิม
 4. กด **Publish**
 
+> ถ้าไม่สะดวกเปิดไฟล์ในเครื่อง ให้เปิดหน้า `firebase-help.html` ของเว็บ
+> (ลิงก์ “ดูวิธีแก้ไข” ใน toast) แล้วกด **คัดลอก Rules** จากหน้านั้นได้เลย
+
 หรือใช้ Firebase CLI:
 
 ```bash
@@ -388,7 +391,7 @@ Firestore ไม่มี full-text search ระบบจึงโหลดน�
 | ลิงก์ยืนยันเปิดแล้วแต่สถานะไม่เปลี่ยน | ยังไม่กด "ฉันยืนยันแล้ว" | กลับมาที่หน้าบัญชีแล้วกดตรวจสอบอีกครั้ง |
 | โหลดหน้าหลักไม่เห็นนิยายใหม่ | ยังเป็น `visibility: private` | สตูดิโอ → เผยแพร่สาธารณะ |
 | `The query requires an index` | ยังไม่สร้าง index | กดลิงก์ใน Console แล้ว Create |
-| `Missing or insufficient permissions` | Rules ยังไม่ Publish หรือล็อกอินไม่ตรง | ตรวจ Rules และ `authorId` |
+| `Missing or insufficient permissions` | Rules ยังไม่ Publish หรือล็อกอินไม่ตรง | เปิด `firebase-help.html` หรือตรวจ Rules และ `authorId` |
 | เห็นปุ่มแก้ไขทั้งที่ไม่ใช่เจ้าของ | ข้อมูลเก่าไม่มี `authorId` | ตรวจว่าเอกสารมี `authorId` เป็น UID จริง |
 | นิยายตั้งต้นยังแก้ไขไม่ได้ | ยังไม่ได้ล็อกอินด้วยอีเมลเจ้าของ | ตรวจ `SAMPLE_OWNER_EMAIL` และ Rules |
 | รูปปกอัปโหลดไม่สำเร็จ | ไฟล์ใหญ่เกิน/รูปแบบไม่รองรับ | ใช้ JPG/PNG/WebP ขนาดเล็ก |

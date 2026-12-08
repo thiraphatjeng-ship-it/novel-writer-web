@@ -9,7 +9,14 @@ const ICON_TEXT = {
   info: "i",
 };
 
-export function toast(message, { type = "info", duration = 3400 } = {}) {
+/**
+ * @param {string} message
+ * @param {object} [options]
+ * @param {"success"|"error"|"warning"|"info"} [options.type]
+ * @param {number} [options.duration]
+ * @param {{ label: string, href: string } | null} [options.action] ลิงก์ช่วยแก้ไข เช่น ไปหน้า Firebase Console
+ */
+export function toast(message, { type = "info", duration = 3400, action = null } = {}) {
   const root = document.getElementById("toast-root");
   if (!root) return () => {};
 
@@ -21,9 +28,23 @@ export function toast(message, { type = "info", duration = 3400 } = {}) {
   badge.className = "toast__icon";
   badge.textContent = ICON_TEXT[type] || ICON_TEXT.info;
 
+  const body = document.createElement("div");
+  body.className = "toast__body";
+
   const text = document.createElement("span");
   text.className = "toast__text";
   text.textContent = String(message ?? "");
+  body.appendChild(text);
+
+  if (action && action.href && action.label) {
+    const link = document.createElement("a");
+    link.className = "toast__action";
+    link.href = action.href;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = action.label;
+    body.appendChild(link);
+  }
 
   const close = document.createElement("button");
   close.type = "button";
@@ -31,7 +52,7 @@ export function toast(message, { type = "info", duration = 3400 } = {}) {
   close.setAttribute("aria-label", "ปิดการแจ้งเตือน");
   close.textContent = "×";
 
-  node.append(badge, text, close);
+  node.append(badge, body, close);
   root.appendChild(node);
 
   let removed = false;

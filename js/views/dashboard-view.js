@@ -11,6 +11,7 @@ import { fetchSeedPayload, findDuplicateTitles, applySeed } from "../services/se
 import { openModal, confirmDialog } from "../components/modal.js";
 import { createCoverPicker } from "../components/cover-picker.js";
 import { toast, toastSuccess, toastError } from "../components/toast.js";
+import { toastFirestoreError } from "../utils/firestore-help.js";
 
 export async function dashboardView({ router }) {
   const state = { search: "", genre: "all", sort: "updated" };
@@ -62,7 +63,7 @@ export async function dashboardView({ router }) {
         toastSuccess(`สำรองข้อมูลแล้ว ${payload.novels.length} เรื่อง`);
       } catch (error) {
         console.error(error);
-        toastError(error?.message || "สำรองข้อมูลไม่สำเร็จ");
+        toastFirestoreError(error, "สำรองข้อมูลไม่สำเร็จ");
       }
     },
   });
@@ -283,7 +284,7 @@ export async function dashboardView({ router }) {
       toastSuccess("ลบนิยายเรียบร้อยแล้ว");
       refresh();
     } catch (error) {
-      toastError(error?.message || "ลบนิยายไม่สำเร็จ");
+      toastFirestoreError(error, "ลบนิยายไม่สำเร็จ");
     }
   }
 
@@ -325,7 +326,7 @@ export async function dashboardView({ router }) {
       openSeedModal(payload);
     } catch (error) {
       console.error(error);
-      toastError(error?.message || "โหลดนิยายตั้งต้นไม่สำเร็จ", { duration: 6000 });
+      toastFirestoreError(error, "โหลดนิยายตั้งต้นไม่สำเร็จ");
     } finally {
       button.dataset.loading = "false";
       button.disabled = false;
@@ -414,7 +415,7 @@ export async function dashboardView({ router }) {
               refresh();
             } catch (error) {
               console.error(error);
-              toastError(error?.message || "นำเข้านิยายตั้งต้นไม่สำเร็จ", { duration: 6000 });
+              toastFirestoreError(error, "นำเข้านิยายตั้งต้นไม่สำเร็จ");
               return false;
             }
           },
@@ -524,7 +525,7 @@ export function openNovelForm({ novel = null, router, onDone = null } = {}) {
               router.navigate(`/novel/${created.id}/chapters`);
             }
           } catch (error) {
-            toastError(error?.message || "บันทึกข้อมูลไม่สำเร็จ");
+            toastFirestoreError(error, "บันทึกข้อมูลไม่สำเร็จ");
             return false;
           }
         },
@@ -593,7 +594,7 @@ function openImportModal(payload, filename, router, onDone) {
             if (onDone) onDone();
             router.navigate("/");
           } catch (error) {
-            toastError(error?.message || "นำเข้าข้อมูลไม่สำเร็จ");
+            toastFirestoreError(error, "นำเข้าข้อมูลไม่สำเร็จ");
             return false;
           }
         },
